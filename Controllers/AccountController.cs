@@ -1,0 +1,395 @@
+﻿using CryptoApp.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace CryptoApp.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly CryptoDbContext _context;
+        private readonly IEmailService _emailService;
+        private readonly string secretKey = "TuClaveSecretaMuySegura"; // Mueve esto a appsettings.json para mayor seguridad
+
+        public AccountController(CryptoDbContext context, IEmailService emailService)
+        {
+            _context = context;
+            _emailService = emailService;
+        }
+
+        // Mostrar el formulario de registro
+        [HttpGet]
+        public IActionResult Register()
+        {
+            return View(new Customer());
+        }
+
+        // Manejar el envío del formulario de registro
+        [HttpPost]
+        public async Task<IActionResult> Register(Customer customer)
+        {
+            if (ModelState.IsValid)
+            {
+                // Verificar si el correo ya está registrado
+                if (await _context.Customers.AnyAsync(c => c.Email == customer.Email))
+                {
+                    ModelState.AddModelError("Email", "Este correo ya está registrado.");
+                    return View(customer);
+                }
+
+                // Inicializar valores del cliente
+                customer.AcceptPromoEmail = Request.Form["AcceptPromoEmail"] == "true";
+                customer.EmailValidated = false;
+
+                // Guardar el cliente en la base de datos
+                try
+                {
+                    _context.Customers.Add(customer);
+                    await _context.SaveChangesAsync();
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError("", $"Error al guardar el registro: {ex.Message}");
+                    return View(customer);
+                }
+
+                // Enviar correo de verificación
+                await SendVerificationEmail(customer);
+
+                TempData["CustomerEmail"] = customer.Email;
+                return RedirectToAction("RegistrationConfirmation");
+            }
+
+            return View(customer);
+        }
+
+        // Mostrar la confirmación del registro
+        [HttpGet]
+        public IActionResult RegistrationConfirmation()
+        {
+            if (TempData["CustomerEmail"] == null)
+            {
+                return RedirectToAction("Register");
+            }
+
+            ViewBag.Email = TempData["CustomerEmail"]?.ToString();
+            return View();
+        }
+
+        // Manejar la verificación del correo
+        public async Task<IActionResult> VerifyEmail(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                return BadRequest("El token no es válido.");
+            }
+
+            // Cambiado a DecryptEmail
+            var email = DecryptEmail(token);
+            if (email == null)
+            {
+                return BadRequest("El token es inválido o ha expirado.");
+            }
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == email);
+            if (customer == null)
+            {
+                return NotFound("Correo no encontrado.");
+            }
+
+            customer.EmailValidated = true; // Marcar el correo como validado
+            await _context.SaveChangesAsync();
+
+            // Cambiado a EncryptEmail
+            string encryptedEmail = EncryptEmail(email);
+            return RedirectToAction("SetPassword", new { encryptedEmail });
+        }
+
+        // Método para enviar el correo de verificación
+        private async Task SendVerificationEmail(Customer customer)
+        {
+            // Cambiado a EncryptEmail
+            string token = EncryptEmail(customer.Email);
+
+            string verificationLink = Url.Action("VerifyEmail", "Account", new { token }, Request.Scheme);
+
+            string body = $"Hola {customer.Nombre},<br><br>" +
+                          $"Gracias por registrarte. Haz clic en el siguiente enlace para verificar tu correo:<br>" +
+                          $"<a href='{verificationLink}'>Verificar mi correo</a><br><br>" +
+                          $"Saludos,<br>Equipo de CryptoApp.";
+
+            try
+            {
+                await _emailService.SendEmailAsync(customer.Email, "Verifica tu correo electrónico", body);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al enviar el correo: {ex.Message}");
+            }
+        }
+
+
+        // Método para encriptar datos
+        private string EncryptEmail(string email)
+        {
+            using (var aes = Aes.Create())
+            {
+                aes.Key = Encoding.UTF8.GetBytes(secretKey.PadRight(32).Substring(0, 32)); // Llave de 32 bytes
+                aes.IV = new byte[16]; // Vector de inicialización en cero
+
+                using (var encryptor = aes.CreateEncryptor(aes.Key, aes.IV))
+                {
+                    var plainText = Encoding.UTF8.GetBytes(email);
+                    var cipherText = encryptor.TransformFinalBlock(plainText, 0, plainText.Length);
+                    return Convert.ToBase64String(cipherText);
+                }
+            }
+        }
+
+        // Método para desencriptar datos
+        private string DecryptEmail(string encryptedEmail)
+        {
+            try
+            {
+                using (var aes = Aes.Create())
+                {
+                    aes.Key = Encoding.UTF8.GetBytes(secretKey.PadRight(32).Substring(0, 32)); // Llave de 32 bytes
+                    aes.IV = new byte[16]; // Vector de inicialización en cero
+
+                    using (var decryptor = aes.CreateDecryptor(aes.Key, aes.IV))
+                    {
+                        var cipherText = Convert.FromBase64String(encryptedEmail);
+                        var plainText = decryptor.TransformFinalBlock(cipherText, 0, cipherText.Length);
+                        return Encoding.UTF8.GetString(plainText);
+                    }
+                }
+            }
+            catch
+            {
+                return null; // Si falla, retorna null
+            }
+        }
+
+
+        // Mostrar el formulario para establecer la contraseña
+        [HttpGet]
+        public async Task<IActionResult> SetPassword(string encryptedEmail)
+        {
+            if (string.IsNullOrEmpty(encryptedEmail))
+            {
+                return BadRequest("El token no es válido.");
+            }
+
+            var email = DecryptEmail(encryptedEmail);
+            if (email == null)
+            {
+                return BadRequest("El token es inválido o ha expirado.");
+            }
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == email);
+            if (customer == null)
+            {
+                return NotFound("Correo no encontrado.");
+            }
+
+            var model = new SetPasswordViewModel
+            {
+                Nombre = customer.Nombre,
+                Email = customer.Email
+            };
+
+            return View(model);
+        }
+
+        // Manejar el envío del formulario de contraseña
+        [HttpPost]
+        public async Task<IActionResult> SetPassword(SetPasswordViewModel model)
+        {
+
+            if (ModelState.IsValid)
+            {
+                var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == model.Email);
+                if (customer == null)
+                {
+                    return NotFound("Correo no encontrado.");
+                }
+
+                if (model.Password != model.ConfirmPassword)
+                {
+                    ModelState.AddModelError("ConfirmPassword", "Las contraseñas no coinciden.");
+                    return View(model);
+                }
+
+                customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.Password);
+                await _context.SaveChangesAsync();
+
+                TempData["Message"] = "¡Todo listo! Ya puedes comenzar a utilizar tu nuevo CRM.";
+                return RedirectToAction("PasswordSuccess");
+            }
+
+            return View(model);
+        }
+
+        // Mostrar el mensaje de éxito
+        [HttpGet]
+        public IActionResult PasswordSuccess()
+        {
+            if (TempData["Message"] == null)
+            {
+                return RedirectToAction("Index", "Home"); // Asegúrate de redirigir correctamente al login
+            }
+
+            ViewBag.Message = TempData["Message"]?.ToString();
+            return View();
+        }
+
+        public IActionResult RegistrationConfirmation(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                return RedirectToAction("Error"); // Redirigir a una página de error si el email es nulo o vacío
+            }
+
+            return View(email); // Pasar el correo a la vista como modelo
+        }
+
+        [HttpGet]
+        public IActionResult Login()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                // Buscar al cliente por correo electrónico
+                var customer = await _context.Customers
+                    .FirstOrDefaultAsync(c => c.Email == model.Email);
+
+                // Validar que el cliente exista y la contraseña sea correcta
+                if (customer == null || !BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
+                {
+                    ModelState.AddModelError("", "Usuario o contraseña incorrectos.");
+                    return View(model);
+                }
+
+                // Verificar si las preguntas de seguridad están configuradas
+                bool hasSecurityQuestions = await _context.CustomerQuestions
+                    .AnyAsync(q => q.IdCustomer == customer.IdCustomer);
+
+                if (!hasSecurityQuestions)
+                {
+                    // Redirigir al formulario de configuración de preguntas de seguridad
+                    return RedirectToAction("SecurityQuestions", new { customerId = customer.IdCustomer });
+                }
+
+                // Si ya están configuradas, iniciar sesión y redirigir al Dashboard
+                HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
+                HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
+
+                return RedirectToAction("Dashboard", "Crypto");
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult SecurityQuestions(int customerId)
+        {
+            // Verificar si las preguntas ya están configuradas
+            bool questionsExist = _context.CustomerQuestions
+                .Any(q => q.IdCustomer == customerId);
+
+            if (questionsExist)
+            {
+                // Si ya están configuradas, redirigir al Dashboard
+                return RedirectToAction("Dashboard", "Crypto");
+            }
+
+            // Cargar las preguntas disponibles
+            var availableQuestions = _context.CustomerQrecoveries.ToList();
+            var model = new SecurityQuestionsViewModel
+            {
+                CustomerId = customerId,
+                AvailableQuestions = availableQuestions
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SecurityQuestions(SecurityQuestionsViewModel model)
+        {
+            if (model.CustomerId <= 0)
+            {
+                ModelState.AddModelError("", "ID de cliente inválido.");
+                return View(model);
+            }
+
+            // Verificar que el cliente exista
+            var customer = await _context.Customers.FindAsync(model.CustomerId);
+            if (customer == null)
+            {
+                ModelState.AddModelError("", "El cliente no existe.");
+                return View(model);
+            }
+
+            // Verificar que las preguntas seleccionadas sean diferentes
+            var selectedQuestions = new[] { model.Q1, model.Q2, model.Q3 };
+            if (selectedQuestions.Distinct().Count() != 3)
+            {
+                ModelState.AddModelError("", "No puedes seleccionar la misma pregunta más de una vez.");
+                return View(model);
+            }
+
+            // Crear las preguntas y respuestas
+            var customerQuestions = new List<CustomerQuestion>
+    {
+        new CustomerQuestion
+        {
+            IdCustomer = model.CustomerId,
+            IdQuestion = model.Q1,
+            Response = BCrypt.Net.BCrypt.HashPassword(model.A1),
+            Order = 1
+        },
+        new CustomerQuestion
+        {
+            IdCustomer = model.CustomerId,
+            IdQuestion = model.Q2,
+            Response = BCrypt.Net.BCrypt.HashPassword(model.A2),
+            Order = 2
+        },
+        new CustomerQuestion
+        {
+            IdCustomer = model.CustomerId,
+            IdQuestion = model.Q3,
+            Response = BCrypt.Net.BCrypt.HashPassword(model.A3),
+            Order = 3
+        }
+    };
+
+            // Guardar las preguntas en la base de datos
+            try
+            {
+                _context.CustomerQuestions.AddRange(customerQuestions);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", $"Error al guardar las preguntas: {ex.Message}");
+                return View(model);
+            }
+
+            // Iniciar sesión del cliente
+            HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
+            HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
+
+            return RedirectToAction("Dashboard", "Crypto");
+        }
+
+    }
+}

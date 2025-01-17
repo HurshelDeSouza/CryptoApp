@@ -1,0 +1,85 @@
+﻿@model CryptoApp.Models.SecurityQuestionsViewModel
+
+<!-- Ajusta el ancho máximo y centra la vista con margin: 0 auto -->
+<div class="page-container" style="max-width: 600px; margin: 0 auto;">
+    <div class="login-container">
+        <h1>Configurar Preguntas de Seguridad</h1>
+        <p>Por seguridad, necesitamos que configures preguntas de recuperación de contraseña</p>
+
+        <style>
+            /* Estilo para simular el placeholder en los select */
+            .question-dropdown option:disabled {
+                color: #6c757d; /* Color del texto deshabilitado (gris claro) */
+            }
+        </style>
+
+        <form asp-action="SecurityQuestions" method="post">
+            <input type="hidden" asp-for="CustomerId" />
+
+            <div class="form-group">
+                <select id="Q1" asp-for="Q1"
+                        asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                        class="form-control question-select question-dropdown">
+                    <option value="" disabled selected>Primera pregunta de seguridad</option>
+                </select>
+                <input asp-for="A1" placeholder="Respuesta 1" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <select id="Q2" asp-for="Q2"
+                        asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                        class="form-control question-select question-dropdown">
+                    <option value="" disabled selected>Segunda pregunta de seguridad</option>
+                </select>
+                <input asp-for="A2" placeholder="Respuesta 2" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <select id="Q3" asp-for="Q3"
+                        asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                        class="form-control question-select question-dropdown">
+                    <option value="" disabled selected>Tercera pregunta de seguridad</option>
+                </select>
+                <input asp-for="A3" placeholder="Respuesta 3" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const selectQ1 = document.getElementById("Q1");
+                const selectQ2 = document.getElementById("Q2");
+                const selectQ3 = document.getElementById("Q3");
+
+                // Ocultar las opciones seleccionadas en los demás selects
+                function updateAvailableOptions() {
+                    const selectedValues = new Set([
+                        selectQ1.value,
+                        selectQ2.value,
+                        selectQ3.value,
+                    ]);
+
+                    // Filtrar opciones disponibles en cada select
+                    [selectQ1, selectQ2, selectQ3].forEach((select, index) => {
+                        Array.from(select.options).forEach((option) => {
+                            if (selectedValues.has(option.value) && option.value !== "") {
+                                option.style.display = "none";
+                            } else {
+                                option.style.display = "block";
+                            }
+                        });
+                    });
+                }
+
+                // Escuchar cambios en los selects
+                [selectQ1, selectQ2, selectQ3].forEach((select) => {
+                    select.addEventListener("change", updateAvailableOptions);
+                });
+
+                // Inicializar opciones al cargar la página
+                updateAvailableOptions();
+            });
+        </script>
+</div>
+</div>

@@ -1,0 +1,59 @@
+﻿@model CryptoApp.Models.Customer
+
+@{
+    ViewData["Title"] = "Registro";
+}
+
+<div class="page-container" style="max-width: 350px; margin: 0 auto;">
+    <div class="login-container">
+        <div class="logo">
+            <img src="/images/logo.jpg" alt="Crypto Logo" />
+        </div>
+        <h1>Crear una cuenta</h1>
+        <p>Vamos a necesitar algunos datos</p>
+        <form asp-action="Register" method="post">
+            <input asp-for="Email" placeholder="Correo electrónico" required />
+            <input asp-for="Nombre" placeholder="Nombre" required />
+            <input asp-for="ApellidoPaterno" placeholder="Apellido Paterno" required />
+            <input asp-for="ApellidoMaterno" placeholder="Apellido Materno" />
+
+            <div class="phone-container">
+                <label for="phone" class="field-label">Teléfono</label>
+                <div class="phone-input">
+                    <input type="tel" id="phone" asp-for="Phone" />
+                </div>
+            </div>
+
+            <!-- <input asp-for="PasswdLogin" type="password" placeholder="Contraseña" required />
+            <input name="confirmPassword" type="password" placeholder="Confirmar Contraseña" required /> -->
+            <div class="checkbox-container">
+                <input type="checkbox" name="AcceptPromoEmail" value="true" @(Model.AcceptPromoEmail == true ? "checked" : "") />
+                <label for="AcceptPromoEmail">Acepto recibir promociones</label>
+            </div>
+            <button type="submit">Crear Mi Cuenta</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.querySelector("#phone");
+        window.intlTelInput(input, {
+            initialCountry: "mx",
+            separateDialCode: true, // Muestra el código de país separado de la bandera
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js",
+            autoPlaceholder: "aggressive", // Muestra el prefijo en el campo
+
+        });
+    });
+</script>
+
+<script>
+    document.querySelector("form").addEventListener("submit", function (e) {
+        const phoneInput = window.intlTelInputGlobals.getInstance(document.querySelector("#phone"));
+        if (!phoneInput.isValidNumber()) {
+            e.preventDefault();
+            alert("Por favor, ingresa un número de teléfono válido.");
+        }
+    });
+</script>

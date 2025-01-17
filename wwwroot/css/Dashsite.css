@@ -1,0 +1,150 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #495057;
+}
+
+.navbar {
+    background-color: darkslategray;
+    color: white !important;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #f8f9fa !important;
+}
+
+.navbar-nav .nav-link {
+    color: #f8f9fa !important;
+    transition: color 0.3s ease;
+}
+
+    .navbar-nav .nav-link:hover {
+        color: #adb5bd !important;
+    }
+
+.sidebar {
+    height: 100vh;
+    position: fixed;
+    width: 260px;
+    background-color: #1e2125;
+    color: white;
+    padding: 20px 0;
+    overflow-y: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+    .sidebar .nav-link {
+        color: #adb5bd;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: background-color 0.3s, color 0.3s ease;
+    }
+
+        .sidebar .nav-link.active,
+        .sidebar .nav-link:hover {
+            background-color: #343a40;
+            color: white;
+        }
+
+.content {
+    margin-left: 260px;
+    padding: 20px;
+}
+
+.nav-tabs .nav-link {
+    color: #495057;
+    border: 1px solid #dee2e6;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+    .nav-tabs .nav-link.active {
+        color: #fff;
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+.preview-image {
+    max-height: 200px;
+    max-width: 200px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #dee2e6;
+    margin: 10px 0;
+}
+
+.btn-custom {
+    background-color: #28a745;
+    color: #fff;
+    border: none;
+}
+
+    .btn-custom:hover {
+        background-color: #218838;
+        color: #fff;
+    }
+
+footer {
+    text-align: center;
+    padding: 10px;
+    background-color: #1e2125;
+    color: #adb5bd;
+    margin-top: 20px;
+}
+
+    footer a {
+        color: #f8f9fa;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+        footer a:hover {
+            color: #adb5bd;
+        }
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        box-shadow: none;
+    }
+
+    .content {
+        margin-left: 0;
+    }
+
+    /* Personalización del botón de hamburguesa */
+    .navbar-toggler {
+        border: 1px solid white; /* Añade un borde blanco al botón */
+        border-radius: 5px; /* Bordes redondeados */
+    }
+
+    .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255,255,255,1)' stroke-width='3' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-size: 100%; /* Asegura que el ícono ocupe todo el espacio */
+        width: 30px; /* Ancho del ícono */
+        height: 30px; /* Alto del ícono */
+    }
+}
+
+.strength-bar-container {
+    width: 100%;
+    height: 5px;
+    background-color: #e0e0e0;
+    border-radius: 3px;
+    margin: 10px 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0;
+    background-color: red;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}

@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - INVESTMENTS & TRADING. Dashboard</title>
+    <link href="~/css/Dashsite.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/Crypto/Dashboard">INVESTMENTS & TRADING.</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Crypto" asp-action="UserProfile"><i class="bi bi-person-circle"></i> Perfil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Crypto/Settings"><i class="bi bi-gear"></i> Configuración</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="/Crypto/Dashboard"><i class="bi bi-house"></i> Resumen</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Crypto/Assets"><i class="bi bi-currency-bitcoin"></i> Activos</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Crypto/Deposit"><i class="bi bi-piggy-bank"></i> Depósito</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Crypto/Withdraw"><i class="bi bi-wallet2"></i> Retiro</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Crypto/History"><i class="bi bi-clock-history"></i> Historial</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Crypto/Reports"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <div class="container-fluid">
+            @RenderBody()
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 CryptoApp. Todos los derechos reservados. | <a href="/Crypto/Privacy">Política de Privacidad</a></p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

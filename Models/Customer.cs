@@ -1,0 +1,37 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace CryptoApp.Models
+{
+    public partial class Customer
+    {
+        public int IdCustomer { get; set; }
+        public int? IdParent { get; set; }
+        public sbyte Active { get; set; }
+        public string? Nombre { get; set; }
+        public string? ApellidoPaterno { get; set; }
+        public string? ApellidoMaterno { get; set; }
+        public DateTime? FechaNacimiento { get; set; }
+        public string? Phone { get; set; }
+        public string? Email { get; set; }
+        public string? PasswdLogin { get; set; }
+        public bool? EmailValidated { get; set; }
+        public int? ClPais { get; set; }
+        public int? IdEstado { get; set; }
+        public string? City { get; set; }
+        public string? PasswdWithdrawal { get; set; }
+        public DateTime? LockedUp { get; set; }
+        public int? FailedLoginAttempts { get; set; }
+        public bool? AcceptPromoEmail { get; set; } // Aquí se inicializa en el constructor
+        public DateTime? Arrival { get; set; }
+
+        public virtual ICollection<CustomerQuestion> CustomerQuestions { get; set; }
+
+        // Constructor para inicializar propiedades predeterminadas
+        public Customer()
+        {
+            CustomerQuestions = new List<CustomerQuestion>(); // Inicializa la colección
+            AcceptPromoEmail = false; // Valor predeterminado para el checkbox
+        }
+    }
+}

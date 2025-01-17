@@ -1,0 +1,40 @@
+﻿<!-- @@model CryptoApp.Models.LoginViewModel
+
+@@{
+    ViewData["Title"] = "GHR Investments & Trading - Inicio";
+}
+
+<div class="page-container" style="max-width: 350px; margin: 0 auto;">
+    <div class="login-container">
+        <div class="logo">
+            <img src="/images/logo.jpg" alt="Crypto Logo" />
+        </div>
+        <h1>INVESTMENTS & TRADING.</h1>
+        <form asp-action="Login" asp-controller="Account" method="post">
+            <input asp-for="Email" placeholder="Correo electrónico" required />
+            <input asp-for="Password" type="password" placeholder="Contraseña" required />
+            <div class="checkbox-container">
+                <input type="checkbox" id="remember" name="RememberMe" />
+                <label for="remember">No cerrar la sesión</label>
+            </div>
+            <button type="submit">Entrar</button>
+        </form>
+
+
+        <a href="/Account/Register" class="register-link">
+            Crear cuenta
+        </a>
+    </div>
+</div>
+-->
+@{
+    ViewData["Title"] = "Bienvenido a CryptoApp";
+}
+
+<div class="text-center mt-5">
+    <h1>Bienvenido a CryptoApp</h1>
+    <p>Gestión y trading de criptomonedas hecho fácil.</p>
+    <a class="btn btn-primary" asp-action="Login" asp-controller="Account">Iniciar Sesión</a>
+    <a class="btn btn-secondary ml-2" asp-action="Register" asp-controller="Account">Registrarse</a>
+</div>
+

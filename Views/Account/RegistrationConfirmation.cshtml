@@ -1,0 +1,20 @@
+﻿@model string
+
+<div class="container text-center">
+    <!--<img src="/images/vcc-logo.png" alt="VCC Sistemas" style="max-width: 150px; margin-bottom: 20px;" />-->
+    <h2>Gracias por elegirnos!</h2>
+    <h4>GHR INVESTMENTS & TRADING...!</h4>
+    <p>Para continuar con el registro sigue las instrucciones que hemos enviado a <strong>@ViewBag.Email</strong>.</p>
+    <div class="alert alert-warning mt-3">
+        <p>Si no encuentras el mensaje revisa la carpeta de correo no deseado o ponte en contacto con soporte a través del correo <a href="mailto:GHR@gmail.com">GHR@gmail.com</a> o por WhatsApp al <a href="tel:+5353065305">+5353065305</a>.</p>
+    </div>
+    <button class="btn btn-primary mt-3" onclick="redirectToLogin()">Entendido</button>
+</div>
+
+@section Scripts {
+    <script>
+        function redirectToLogin() {
+            window.location.href = '/Home/Index';
+        }
+    </script>
+}

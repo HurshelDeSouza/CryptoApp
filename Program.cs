@@ -1,0 +1,56 @@
+using CryptoApp.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Pomelo.EntityFrameworkCore.MySql.Infrastructure; // Necesario para MySqlServerVersion
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews(); // Configuración básica para controladores y vistas
+
+// Agregar soporte para TempData con Session
+builder.Services.AddControllersWithViews()
+    .AddSessionStateTempDataProvider();
+builder.Services.AddSession(); // Agregar soporte para sesiones
+
+builder.Services.AddSession(options => {
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// Configura el contexto de base de datos
+builder.Services.AddDbContext<CryptoDbContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        new MySqlServerVersion(new Version(8, 0, 0)) // Versión de MySQL
+    ));
+
+// Configura el servicio de correo con SmtpSettings
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+builder.Services.AddTransient<IEmailService, EmailService>();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    // Configuración de HSTS para entornos no de desarrollo
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection(); // Redirige automáticamente las solicitudes HTTP a HTTPS
+app.UseStaticFiles(); // Habilita el uso de archivos estáticos como CSS, JS, imágenes, etc.
+
+app.UseRouting(); // Configuración de rutas
+app.UseSession(); // Habilita el middleware de sesión (importante para TempData)
+
+app.UseAuthorization(); // Middleware para autorización
+
+// Configuración de rutas para controladores
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Account}/{action=Login}/{id?}");
+
+app.Run();

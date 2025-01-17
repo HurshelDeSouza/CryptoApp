@@ -1,0 +1,19 @@
+﻿@{
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+<h2>Tu Portafolio</h2>
+<p>Balance Total: $12,345 USD</p>
+<p>Transacciones Recientes:</p>
+<ul>
+    <li>Compra de BTC: $500</li>
+    <li>Venta de ETH: $200</li>
+</ul>
