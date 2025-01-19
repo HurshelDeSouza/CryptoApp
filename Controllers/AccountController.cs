@@ -39,6 +39,7 @@ namespace CryptoApp.Controllers
                     return View(customer);
                 }
 
+
                 // Inicializar valores del cliente
                 customer.AcceptPromoEmail = Request.Form["AcceptPromoEmail"] == "true";
                 customer.EmailValidated = false;
@@ -270,11 +271,18 @@ namespace CryptoApp.Controllers
                 var customer = await _context.Customers
                     .FirstOrDefaultAsync(c => c.Email == model.Email);
 
-                // Validar que el cliente exista y la contraseña sea correcta
-                if (customer == null || !BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
+                if (customer == null)
                 {
-                    ModelState.AddModelError("", "Usuario o contraseña incorrectos.");
-                    return View(model);
+                    // Agregar mensaje de error específico al campo Email
+                    ModelState.AddModelError("Email", "El correo ingresado no está registrado.");
+                    return View(model); // Volver a la vista con el mensaje de error
+                }
+
+                // Verificar la contraseña
+                if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
+                {
+                    ModelState.AddModelError("Password", "La contraseña es incorrecta.");
+                    return View(model); // Volver a la vista con el mensaje de error
                 }
 
                 // Verificar si las preguntas de seguridad están configuradas
@@ -389,6 +397,51 @@ namespace CryptoApp.Controllers
             HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
 
             return RedirectToAction("Dashboard", "Crypto");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> VerifyPassword([FromBody] PasswordRequestModel model)
+        {
+            Console.WriteLine("Verificando sesión...");
+
+            try
+            {
+                if (model == null || string.IsNullOrEmpty(model.Password))
+                {
+                    Console.WriteLine("Contraseña no proporcionada.");
+                    return BadRequest(new { success = false, message = "Contraseña no proporcionada." });
+                }
+
+                var userId = HttpContext.Session.GetString("UserId");
+                Console.WriteLine($"UserId en sesión: {userId}");
+
+                if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int id))
+                {
+                    Console.WriteLine("Sesión no encontrada o usuario no autenticado.");
+                    return Unauthorized(new { success = false, message = "Usuario no autenticado." });
+                }
+
+                var customer = await _context.Customers.FindAsync(id);
+                if (customer == null)
+                {
+                    Console.WriteLine($"Usuario con ID {id} no encontrado en la base de datos.");
+                    return Unauthorized(new { success = false, message = "Usuario no encontrado." });
+                }
+
+                if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
+                {
+                    Console.WriteLine("Contraseña incorrecta.");
+                    return Unauthorized(new { success = false, message = "Contraseña incorrecta." });
+                }
+
+                Console.WriteLine("Contraseña verificada correctamente.");
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error inesperado: {ex.Message}");
+                return StatusCode(500, new { success = false, message = "Ocurrió un error interno." });
+            }
         }
 
     }

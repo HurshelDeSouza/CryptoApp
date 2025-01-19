@@ -11,13 +11,32 @@
         </div>
         <h1>INVESTMENTS & TRADING.</h1>
         <form asp-action="Login" asp-controller="Account" method="post">
-            <input asp-for="Email" placeholder="Correo electrónico" required />
-            <input asp-for="Password" type="password" placeholder="Contraseña" required />
+            <!-- Campo de correo electrónico -->
+            <div class="form-group">
+                <input asp-for="Email" class="form-control" placeholder="Correo electrónico" required />
+                <!-- Mostrar error específico del campo Email -->
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.Email)
+                </span>
+            </div>
+
+            <!-- Campo de contraseña -->
+            <div class="form-group">
+                <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" required />
+                <!-- Mostrar error específico del campo Password -->
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.Password)
+                </span>
+            </div>
+
+            <!-- Checkbox para "No cerrar sesión" -->
             <div class="checkbox-container">
                 <input type="checkbox" id="remember" name="RememberMe" />
                 <label for="remember">No cerrar la sesión</label>
             </div>
-            <button type="submit">Entrar</button>
+
+            <!-- Botón de inicio de sesión -->
+            <button type="submit" class="btn btn-primary">Entrar</button>
         </form>
 
 

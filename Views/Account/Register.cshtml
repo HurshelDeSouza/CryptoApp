@@ -13,6 +13,9 @@
         <p>Vamos a necesitar algunos datos</p>
         <form asp-action="Register" method="post">
             <input asp-for="Email" placeholder="Correo electrónico" required />
+            <span class="text-danger">
+                @Html.ValidationMessageFor(model => model.Email)
+            </span>
             <input asp-for="Nombre" placeholder="Nombre" required />
             <input asp-for="ApellidoPaterno" placeholder="Apellido Paterno" required />
             <input asp-for="ApellidoMaterno" placeholder="Apellido Materno" />
@@ -35,11 +38,14 @@
     </div>
 </div>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const input = document.querySelector("#phone");
         window.intlTelInput(input, {
-            initialCountry: "mx",
+            initialCountry: "cu",
             separateDialCode: true, // Muestra el código de país separado de la bandera
             utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js",
             autoPlaceholder: "aggressive", // Muestra el prefijo en el campo
