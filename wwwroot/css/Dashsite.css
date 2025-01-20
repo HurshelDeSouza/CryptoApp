@@ -4,9 +4,12 @@ body {
     color: #495057;
 }
 
+/* Ajuste para evitar solapamiento con el sidebar */
 .navbar {
     background-color: darkslategray;
     color: white !important;
+    margin-left: 260px; /* Añade margen igual al ancho del sidebar */
+    transition: margin-left 0.3s ease; /* Suaviza la transición si el sidebar colapsa */
 }
 
 .navbar-brand {
@@ -105,7 +108,12 @@ footer {
             color: #adb5bd;
         }
 
+/* Ajustes para dispositivos móviles */
 @media (max-width: 768px) {
+    .navbar {
+        margin-left: 0; /* Remueve el margen en pantallas pequeñas */
+    }
+
     .sidebar {
         position: static;
         width: 100%;
@@ -114,7 +122,7 @@ footer {
     }
 
     .content {
-        margin-left: 0;
+        margin-left: 0; /* Asegura que el contenido principal se ajuste */
     }
 
     /* Personalización del botón de hamburguesa */
@@ -147,4 +155,30 @@ footer {
     width: 0;
     background-color: red;
     transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* Asegura que el body ocupe todo el alto del viewport */
+html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Asegura que el contenedor principal ocupe el espacio restante */
+.content {
+    flex: 1; /* Ocupa todo el espacio disponible */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Opcional, alinea el contenido arriba */
+}
+
+/* Ajusta el footer para que esté siempre al final */
+footer {
+    text-align: center; /* Centra el texto */
+    /* background-color: #f8f9fa;  Color de fondo opcional */
+    padding: 10px 0;
+    position: relative;
+    bottom: 0;
+    width: 100%;
 }
