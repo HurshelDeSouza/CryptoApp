@@ -121,7 +121,7 @@ namespace CryptoApp.Controllers
             string body = $"Hola {customer.Nombre},<br><br>" +
                           $"Gracias por registrarte. Haz clic en el siguiente enlace para verificar tu correo:<br>" +
                           $"<a href='{verificationLink}'>Verificar mi correo</a><br><br>" +
-                          $"Saludos,<br>Equipo de CryptoApp.";
+                          $"Saludos,<br>Equipo de GHR I & T.";
 
             try
             {
