@@ -10,6 +10,15 @@
             <img src="/images/logo.jpg" alt="Crypto Logo" />
         </div>
         <h1>INVESTMENTS & TRADING</h1>
+
+        @if (TempData["EmailValidationMessage"] != null)
+        {
+            <div class="alert alert-warning">
+                @TempData["EmailValidationMessage"]
+            </div>
+        }
+
+
         <form asp-action="Login" asp-controller="Account" method="post">
             <!-- Campo de correo electrónico -->
             <div class="form-group">
@@ -37,6 +46,7 @@
 
             <!-- Botón de inicio de sesión -->
             <button type="submit" class="btn btn-primary">Entrar</button>
+            
         </form>
 
 

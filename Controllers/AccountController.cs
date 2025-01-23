@@ -268,7 +268,7 @@ namespace CryptoApp.Controllers
             if (ModelState.IsValid)
             {
                 // Buscar al cliente por correo electrónico
-                var customer = await _context.Customers
+                var customer= await _context.Customers
                     .FirstOrDefaultAsync(c => c.Email == model.Email);
 
                 if (customer == null)
@@ -276,6 +276,13 @@ namespace CryptoApp.Controllers
                     // Agregar mensaje de error específico al campo Email
                     ModelState.AddModelError("Email", "El correo ingresado no está registrado.");
                     return View(model); // Volver a la vista con el mensaje de error
+                }
+
+                // Verificar si el correo está validado
+                if (customer.EmailValidated != true) // Verifica si es false o null
+                {
+                    TempData["EmailValidationMessage"] = "Su cuenta ya ha sido creada, pero aún no ha validado su correo. Por favor, verifique su bandeja de entrada o correo no deseado y haga clic en el enlace 'Verificar mi correo'.";
+                    return RedirectToAction("Login"); // Volver a la vista de Login
                 }
 
                 // Verificar la contraseña
