@@ -13,17 +13,17 @@
             }
         </style>
 
-        <form asp-action="SecurityQuestions" method="post">
+        <form asp-action="SecurityQuestions" method="post" id="securityForm">
             <input type="hidden" asp-for="CustomerId" />
 
             <div class="form-group">
                 <label for="Q1" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(-150px);">Primera pregunta de seguridad</label>
                 <select id="Q1" asp-for="Q1"
                         asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                        class="form-control question-select question-dropdown">
+                        class="form-control question-select question-dropdown" required>
                     <option value="" disabled selected class="semi-transparent">Seleccione una pregunta</option>
                 </select>
-                <input asp-for="A1" placeholder="Respuesta 1" class="form-control mt-2" />
+                <input asp-for="A1" placeholder="Respuesta 1" class="form-control mt-2" required />
                 <style>
                     .semi-transparent {
                         color: rgba(0, 0, 0, 0.5); /* Texto negro con 50% de opacidad */
@@ -34,26 +34,48 @@
                 <label for="Q2" class="form-label text-muted" style=" position: relative; top: 0; left: 0; transform: translateX(-150px);">Segunda pregunta de seguridad</label>
                 <select id="Q2" asp-for="Q2"
                         asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                        class="form-control question-select question-dropdown">
+                        class="form-control question-select question-dropdown" required>
                     <option value="" disabled selected>Seleccione una pregunta</option>
                 </select>
-                <input asp-for="A2" placeholder="Respuesta 2" class="form-control  mt-2" />
+                <input asp-for="A2" placeholder="Respuesta 2" class="form-control mt-2" required />
             </div>
 
             <div class="form-group">
                 <label for="Q3" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(-150px);">Tercera pregunta de seguridad</label>
                 <select id="Q3" asp-for="Q3"
                         asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                        class="form-control question-select question-dropdown">
+                        class="form-control question-select question-dropdown" required>
                     <option value="" disabled selected>Seleccione una pregunta</option>
                 </select>
-                <input asp-for="A3" placeholder="Respuesta 3" class="form-control  mt-2" />
+                <input asp-for="A3" placeholder="Respuesta 3" class="form-control mt-2" required />
             </div>
 
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="submit" class="btn btn-primary" id="submitButton" disabled>Guardar</button>
         </form>
-        
+
         <script>
+            @* JavaScript para Validar y Activar el Botón*@
+                document.addEventListener("DOMContentLoaded", function () {
+                const form = document.getElementById("securityForm");
+                const submitButton = document.getElementById("submitButton");
+
+                // Función para verificar si todos los campos están llenos
+                function validateForm() {
+                    const selectFields = form.querySelectorAll("select");
+                    const inputFields = form.querySelectorAll("input[type='text']");
+
+                    // Verificar que todas las preguntas están seleccionadas y las respuestas no están vacías
+                    const allFilled = [...selectFields].every(select => select.value !== "") &&
+                                      [...inputFields].every(input => input.value.trim() !== "");
+
+                    // Activar o desactivar el botón
+                    submitButton.disabled = !allFilled;
+                }
+
+                // Agregar eventos de cambio y entrada en los campos para validar dinámicamente
+                form.addEventListener("input", validateForm);
+                form.addEventListener("change", validateForm);
+            });
                     window.addEventListener("popstate", function (event) {
                 // Redirigir al usuario si presiona "Atrás"
                 alert("No puedes regresar a esta página.");
@@ -93,5 +115,5 @@
                 updateAvailableOptions();
             });
         </script>
-</div>
+    </div>
 </div>

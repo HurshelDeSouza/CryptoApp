@@ -409,9 +409,27 @@ namespace CryptoApp.Controllers
         public async Task<IActionResult> SecurityQuestions(SecurityQuestionsViewModel model)
         {
 
+            if (!ModelState.IsValid)
+            {
+                // Si el modelo no es válido, recarga las preguntas y devuelve la vista con errores
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                return View(model);
+            }
+
+
             if (model.CustomerId <= 0)
             {
                 ModelState.AddModelError("", "ID de cliente inválido.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                return View(model);
+            }
+
+            // Verificar que todas las preguntas y respuestas estén llenas
+            if (model.Q1 == null || model.Q2 == null || model.Q3 == null ||
+                string.IsNullOrWhiteSpace(model.A1) || string.IsNullOrWhiteSpace(model.A2) || string.IsNullOrWhiteSpace(model.A3))
+            {
+                ModelState.AddModelError("", "Debe completar todas las preguntas y respuestas.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View(model);
             }
 
@@ -428,6 +446,7 @@ namespace CryptoApp.Controllers
             if (selectedQuestions.Distinct().Count() != 3)
             {
                 ModelState.AddModelError("", "No puedes seleccionar la misma pregunta más de una vez.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View(model);
             }
 
@@ -457,22 +476,14 @@ namespace CryptoApp.Controllers
         }
     };
 
-            // Guardar las preguntas en la base de datos
-            try
-            {
-                _context.CustomerQuestions.AddRange(customerQuestions);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError("", $"Error al guardar las preguntas: {ex.Message}");
-                return View(model);
-            }
+            // Guardar preguntas en la base de datos
+            _context.CustomerQuestions.AddRange(customerQuestions);
+            await _context.SaveChangesAsync();
 
-            // Iniciar sesión del cliente
-            HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
-            HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
+            // Establecer sesión para el usuario (en caso de que aún no esté configurada)
+            HttpContext.Session.SetString("UserId", model.CustomerId.ToString());
 
+            TempData["Message"] = "Preguntas de seguridad configuradas con éxito.";
             return RedirectToAction("Dashboard", "Crypto");
         }
 
