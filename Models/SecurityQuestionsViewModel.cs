@@ -10,9 +10,9 @@
         public int Q3 { get; set; }
 
         // Las respuestas que el usuario escribirá
-        public string A1 { get; set; }
-        public string A2 { get; set; }
-        public string A3 { get; set; }
+        public string? A1 { get; set; }
+        public string? A2 { get; set; }
+        public string? A3 { get; set; }
 
         // La lista de preguntas disponibles en la BD
         public List<CustomerQrecovery> AvailableQuestions { get; set; }

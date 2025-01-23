@@ -1,12 +1,14 @@
 ﻿using CryptoApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace CryptoApp.Controllers
 {
+
     public class AccountController : Controller
     {
         private readonly CryptoDbContext _context;
@@ -131,7 +133,6 @@ namespace CryptoApp.Controllers
             }
         }
 
-
         // Método para encriptar datos
         private string EncryptEmail(string email)
         {
@@ -172,7 +173,6 @@ namespace CryptoApp.Controllers
                 return null; // Si falla, retorna null
             }
         }
-
 
         // Mostrar el formulario para establecer la contraseña
         [HttpGet]
@@ -292,7 +292,7 @@ namespace CryptoApp.Controllers
                 if (!hasSecurityQuestions)
                 {
                     // Redirigir al formulario de configuración de preguntas de seguridad
-                    return RedirectToAction("SecurityQuestions", new { customerId = customer.IdCustomer });
+                    return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
                 }
 
                 // Si ya están configuradas, iniciar sesión y redirigir al Dashboard
@@ -306,32 +306,66 @@ namespace CryptoApp.Controllers
         }
 
         [HttpGet]
-        public IActionResult SecurityQuestions(int customerId)
+        public IActionResult Logout()
         {
-            // Verificar si las preguntas ya están configuradas
-            bool questionsExist = _context.CustomerQuestions
-                .Any(q => q.IdCustomer == customerId);
+            // Limpiar todas las variables de sesión
+            HttpContext.Session.Clear();
 
-            if (questionsExist)
+            // Invalidar cookies de autenticación si las usas
+            Response.Cookies.Delete(".AspNetCore.Session");
+
+            return RedirectToAction("Login", "Account");
+        }
+
+        /* private IActionResult ValidateSession()
+         {
+             var userId = HttpContext.Session.GetString("UserId");
+             if (string.IsNullOrEmpty(userId))
+             {
+                 // Redirigir a la página de inicio de sesión si la sesión no existe
+                 return RedirectToAction("Login", "Account");
+             }
+
+             return null; // La sesión es válida
+         }*/
+
+        /*public IActionResult Dashboard()
+        {
+            var sessionValidation = ValidateSession();
+            if (sessionValidation != null)
             {
-                // Si ya están configuradas, redirigir al Dashboard
-                return RedirectToAction("Dashboard", "Crypto");
+                return sessionValidation; // Redirige a Login si la sesión no es válida
             }
 
-            // Cargar las preguntas disponibles
+            // Lógica del Dashboard
+            return View();
+        }
+
+        public IActionResult SessionExpired()
+        {
+            return View();
+        }*/
+
+        [HttpGet]
+        public IActionResult SecurityQuestions(int customerId)
+        {
+            // Carga las preguntas de seguridad disponibles
             var availableQuestions = _context.CustomerQrecoveries.ToList();
+
+            // Crear el modelo para la vista
             var model = new SecurityQuestionsViewModel
             {
                 CustomerId = customerId,
                 AvailableQuestions = availableQuestions
             };
 
-            return View(model);
+            return View(model); // Renderiza la vista "SecurityQuestions.cshtml"            
         }
 
         [HttpPost]
         public async Task<IActionResult> SecurityQuestions(SecurityQuestionsViewModel model)
         {
+
             if (model.CustomerId <= 0)
             {
                 ModelState.AddModelError("", "ID de cliente inválido.");
@@ -444,5 +478,186 @@ namespace CryptoApp.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> UpdateSecurityQuestions()
+        {
+            // Obtener el ID del usuario desde la sesión
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Cargar las preguntas disponibles
+            var availableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+
+            // Cargar las preguntas actuales del cliente
+            var customerQuestions = await _context.CustomerQuestions
+                .Where(q => q.IdCustomer == customerId)
+                .OrderBy(q => q.Order)
+                .ToListAsync();
+
+            // Crear el modelo de vista
+            var model = new SecurityQuestionsViewModel
+            {
+                CustomerId = customerId,
+                AvailableQuestions = availableQuestions,
+                Q1 = customerQuestions.ElementAtOrDefault(0)?.IdQuestion ?? 0,
+                Q2 = customerQuestions.ElementAtOrDefault(1)?.IdQuestion ?? 0,
+                Q3 = customerQuestions.ElementAtOrDefault(2)?.IdQuestion ?? 0,
+                A1 = customerQuestions.ElementAtOrDefault(0)?.Response ?? string.Empty,
+                A2 = customerQuestions.ElementAtOrDefault(1)?.Response ?? string.Empty,
+                A3 = customerQuestions.ElementAtOrDefault(2)?.Response ?? string.Empty
+            };
+
+            // Renderizar la vista con el modelo
+            return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateSecurityQuestions(SecurityQuestionsViewModel model)
+        {
+
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
+            {
+                Console.WriteLine("UserId en sesión es nulo o inválido.");
+                return RedirectToAction("Login", "Account");
+            }
+
+            if (model.CustomerId <= 0)
+            {
+                Console.WriteLine("CustomerId inválido.");
+                ModelState.AddModelError("", "El ID del cliente no es válido.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+            }
+            else 
+            if (!ModelState.IsValid)
+            {
+                Console.WriteLine("ModelState no es válido.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                var availableQuestions = await _context.CustomerQrecoveries.ToListAsync(); // Carga las preguntas disponibles
+
+                if (model.CustomerId <= 0)
+                {
+                    Console.WriteLine("CustomerId inválido.");
+                    ModelState.AddModelError("", "El ID del Cliente no es válido.");
+                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel
+                    {
+                        SecurityQuestions = new SecurityQuestionsViewModel
+                        {
+                            CustomerId = model.CustomerId,
+                            AvailableQuestions = availableQuestions // Aquí se pasa correctamente
+                        }
+                    });
+                }
+                else if (!ModelState.IsValid)
+                {
+                    Console.WriteLine("ModelState no es válido.");
+                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel
+                    {
+                        SecurityQuestions = new SecurityQuestionsViewModel
+                        {
+                            CustomerId = model.CustomerId,
+                            AvailableQuestions = availableQuestions // Aquí se pasa correctamente
+                        }
+                    });
+                }
+
+
+
+            }
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                Console.WriteLine("Iniciando actualización de preguntas.");
+
+                // Validar preguntas seleccionadas únicas
+                var selectedQuestions = new[] { model.Q1, model.Q2, model.Q3 };
+                Console.WriteLine($"Preguntas seleccionadas: {string.Join(", ", selectedQuestions)}");
+                if (selectedQuestions.Distinct().Count() != 3)
+                {
+                    Console.WriteLine("Preguntas duplicadas detectadas.");
+                    ModelState.AddModelError("", "No puedes seleccionar la misma pregunta más de una vez.");
+                    model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+                }
+               
+                Console.WriteLine("Preguntas válidas. Procediendo con eliminación.");
+
+                // Iniciar transacción
+               
+
+                // Eliminar preguntas existentes para el cliente
+                var existingQuestions = await _context.CustomerQuestions
+                    .Where(q => q.IdCustomer == model.CustomerId)
+                    .ToListAsync();
+
+                Console.WriteLine($"Preguntas existentes encontradas: {existingQuestions.Count}");
+
+                if (existingQuestions.Any())
+                {
+                    _context.CustomerQuestions.RemoveRange(existingQuestions);
+                    await _context.SaveChangesAsync(); // Aplicar cambios
+                    Console.WriteLine("Preguntas existentes eliminadas.");
+                }
+                else
+                if (string.IsNullOrEmpty(model.A1) || string.IsNullOrEmpty(model.A2) || string.IsNullOrEmpty(model.A3))
+                {
+                    Console.WriteLine("Las respuestas no pueden estar vacías.");
+                    ModelState.AddModelError("", "Todas las respuestas son obligatorias.");
+                    model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+                }
+
+                // Insertar nuevas preguntas
+                var newQuestions = new List<CustomerQuestion>
+        {
+            new CustomerQuestion
+            {
+                IdCustomer = model.CustomerId,
+                IdQuestion = model.Q1,
+                Response = BCrypt.Net.BCrypt.HashPassword(model.A1),
+                Order = 1
+            },
+            new CustomerQuestion
+            {
+                IdCustomer = model.CustomerId,
+                IdQuestion = model.Q2,
+                Response = BCrypt.Net.BCrypt.HashPassword(model.A2),
+                Order = 2
+            },
+            new CustomerQuestion
+            {
+                IdCustomer = model.CustomerId,
+                IdQuestion = model.Q3,
+                Response = BCrypt.Net.BCrypt.HashPassword(model.A3),
+                Order = 3
+            }
+        };
+
+                Console.WriteLine("Guardando nuevas preguntas.");
+
+                _context.CustomerQuestions.AddRange(newQuestions);
+                await _context.SaveChangesAsync(); // Guardar las nuevas preguntas
+
+                // Confirmar transacción
+                await transaction.CommitAsync();
+
+                Console.WriteLine("Preguntas actualizadas correctamente.");
+                TempData["Success"] = "Preguntas de seguridad actualizadas correctamente.";
+                return RedirectToAction("Dashboard", "Crypto");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                Console.WriteLine($"Error al actualizar las preguntas: {ex.Message}");
+                ModelState.AddModelError("", $"Error al actualizar las preguntas: {ex.Message}");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+                
+            }          
+        }
     }
 }

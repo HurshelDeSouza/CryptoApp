@@ -48,6 +48,7 @@ public partial class CryptoDbContext : DbContext
                 connectionString,
                 new MySqlServerVersion(new Version(8, 0, 0))
             );
+            optionsBuilder.LogTo(Console.WriteLine, LogLevel.Information);
         }
     }
 

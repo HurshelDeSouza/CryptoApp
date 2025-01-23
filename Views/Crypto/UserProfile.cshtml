@@ -36,7 +36,7 @@
 
         <!-- Tab content -->
         <div class="tab-content">
-
+            
             <!-- Change Password Tab -->
             <div class="tab-pane fade" id="change-password" role="tabpanel">
                 <h5>Cambiar Contraseña</h5>
@@ -103,7 +103,7 @@
                         <div id="password-match-success" class="text-success" style="display: none;">✔ Las contraseñas coinciden</div>
                     </div>
 
-                    <!-- Botón de Envío 
+                    <!-- Botón de Envío
                     <button type="submit" class="btn btn-primary">Actualizar Contraseña</button>-->
                     <!-- Botón de Envío -->
                     <button type="submit" class="btn btn-primary" id="update-password-btn" disabled>Actualizar Contraseña</button>
@@ -250,58 +250,96 @@
                 </script>
             }
 
-
             <!-- Security Questions Tab -->
             <div class="tab-pane fade" id="security-questions" role="tabpanel">
                 <h5>Preguntas de Seguridad</h5>
-                <form asp-action="ActualizarPreguntas" asp-controller="Perfil" method="post">
-                    <!-- Primera Pregunta -->
-                    <div class="mb-3">
-                        <label for="Q1" class="form-label">Pregunta 1</label>
-                        <select asp-for="SecurityQuestions.Q1" class="form-select">
-                            @foreach (var question in Model.SecurityQuestions.AvailableQuestions)
-                            {
-                                <option value="@question.IdCustomerQrecovery">@question.Question</option>
-                            }
+                <style>
+                    /* Estilo para simular el placeholder en los select */
+                    .question-dropdown option:disabled {
+                        color: #6c757d; /* Color del texto deshabilitado (gris claro) */
+                    }
+                </style>
+
+                <form asp-action="UpdateSecurityQuestions" asp-controller="Account" method="post">
+                    <input type="hidden" asp-for="SecurityQuestions.CustomerId" value="@Model.SecurityQuestions.CustomerId" />
+                    <p>CustomerId en modelo: @Model.SecurityQuestions.CustomerId</p>
+                    if (model.CustomerId <= 0)
+                    {
+                    model.CustomerId = int.Parse(HttpContext.Session.GetString("UserId") ?? "0");
+                    }
+
+                    <div class="form-group">
+                        <label>Primera pregunta</label>
+                        <select id="Q1" asp-for="SecurityQuestions.Q1"
+                                asp-items="@(new SelectList(Model.SecurityQuestions.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                                class="form-control question-select question-dropdown">
+                            <option value="" disabled selected>Primera pregunta de seguridad</option>
                         </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="A1" class="form-label">Respuesta 1</label>
-                        <input asp-for="SecurityQuestions.A1" class="form-control" />
+                        <input asp-for="SecurityQuestions.A1" placeholder="Respuesta 1" class="form-control" />
                     </div>
 
-                    <!-- Segunda Pregunta -->
-                    <div class="mb-3">
-                        <label for="Q2" class="form-label">Pregunta 2</label>
-                        <select asp-for="SecurityQuestions.Q2" class="form-select">
-                            @foreach (var question in Model.SecurityQuestions.AvailableQuestions)
-                            {
-                                <option value="@question.IdCustomerQrecovery">@question.Question</option>
-                            }
+                    <div class="form-group">
+                        <label>Segunda pregunta</label>
+                        <select id="Q2" asp-for="SecurityQuestions.Q2"
+                                asp-items="@(new SelectList(Model.SecurityQuestions.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                                class="form-control question-select question-dropdown">
+                            <option value="" disabled selected>Segunda pregunta de seguridad</option>
                         </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="A2" class="form-label">Respuesta 2</label>
-                        <input asp-for="SecurityQuestions.A2" class="form-control" />
+                        <input asp-for="SecurityQuestions.A2" placeholder="Respuesta 2" class="form-control" />
                     </div>
 
-                    <!-- Tercera Pregunta -->
-                    <div class="mb-3">
-                        <label for="Q3" class="form-label">Pregunta 3</label>
-                        <select asp-for="SecurityQuestions.Q3" class="form-select">
-                            @foreach (var question in Model.SecurityQuestions.AvailableQuestions)
-                            {
-                                <option value="@question.IdCustomerQrecovery">@question.Question</option>
-                            }
+                    <div class="form-group">
+                        <label>Tercera pregunta</label>
+                        <select id="Q3" asp-for="SecurityQuestions.Q3"
+                                asp-items="@(new SelectList(Model.SecurityQuestions.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                                class="form-control question-select question-dropdown">
+                            <option value="" disabled selected>Tercera pregunta de seguridad</option>
                         </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="A3" class="form-label">Respuesta 3</label>
-                        <input asp-for="SecurityQuestions.A3" class="form-control" />
+                        <input asp-for="SecurityQuestions.A3" placeholder="Respuesta 3" class="form-control" />
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Actualizar Preguntas</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
                 </form>
+
+                <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        // Selecciona los elementos por ID
+                        const selectQ1 = document.getElementById("Q1");
+                        const selectQ2 = document.getElementById("Q2");
+                        const selectQ3 = document.getElementById("Q3");
+
+                        if (selectQ1 && selectQ2 && selectQ3) {
+                            // Ocultar opciones seleccionadas en otros selects
+                            function updateAvailableOptions() {
+                                const selectedValues = new Set([
+                                    selectQ1.value,
+                                    selectQ2.value,
+                                    selectQ3.value,
+                                ]);
+
+                                [selectQ1, selectQ2, selectQ3].forEach((select) => {
+                                    Array.from(select.options).forEach((option) => {
+                                        // Mostrar opciones si no están seleccionadas o son la opción seleccionada actual
+                                        if (selectedValues.has(option.value) && option.value !== select.value) {
+                                            option.style.display = "none";
+                                        } else {
+                                            option.style.display = "block";
+                                        }
+                                    });
+                                });
+                            }
+
+                            // Escucha eventos de cambio en los selects
+                            [selectQ1, selectQ2, selectQ3].forEach((select) => {
+                                select.addEventListener("change", updateAvailableOptions);
+                            });
+
+                            // Inicializa las opciones al cargar la página
+                            updateAvailableOptions();
+                        }
+                    });
+                </script>
+
             </div>
 
         </div>

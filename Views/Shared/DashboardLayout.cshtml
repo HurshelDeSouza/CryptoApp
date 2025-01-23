@@ -58,7 +58,7 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
-            <a class="navbar-brand" href="/Crypto/Dashboard">GHR INVESTMENTS & TRADING</a>
+            <a class="navbar-brand" href="@Url.Action("Dashboard", "Crypto")">GHR INVESTMENTS & TRADING</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -74,7 +74,7 @@
                         <a class="nav-link" href="/Crypto/Settings"><i class="bi bi-gear"></i> Configuración</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
+                        <a class="nav-link" href="@Url.Action("Logout", "Account")"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
                     </li>
                 </ul>
             </div>
@@ -125,28 +125,31 @@
                         <div class="mb-3">
                             <label for="passwordInput" class="form-label">Contraseña</label>
                             <input type="password" class="form-control" id="passwordInput" required />
-                            <!-- Mensaje de error en rojo -->
                             <div id="passwordError" class="text-danger mt-2" style="display: none;">Contraseña incorrecta.</div>
                         </div>
+                        <!-- Botón oculto para permitir envío con Enter -->
+                        <button type="submit" style="display: none;"></button>
                     </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" id="verifyPasswordBtn" class="btn btn-primary">Confirmar</button>
+                    <button type="submit" id="verifyPasswordBtn" class="btn btn-primary">Confirmar</button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-                document.addEventListener("DOMContentLoaded", () => {
-            const verifyPasswordBtn = document.querySelector("#verifyPasswordBtn");
+            document.addEventListener("DOMContentLoaded", () => {
+            const verifyPasswordForm = document.querySelector("#verifyPasswordForm");
             const passwordInput = document.querySelector("#passwordInput");
             const passwordError = document.querySelector("#passwordError");
 
-            verifyPasswordBtn.addEventListener("click", async () => {
+            // Manejar el evento submit del formulario
+            verifyPasswordForm.addEventListener("submit", async (event) => {
+                event.preventDefault(); // Evita el envío tradicional del formulario
                 const password = passwordInput.value;
-                console.log("Validando contraseña:", password);
+                console.log("Iniciando fetch con contraseña:", password);
 
                 try {
                     const response = await fetch("/Account/VerifyPassword", {
@@ -159,20 +162,22 @@
 
                     console.log("Respuesta HTTP recibida:", response);
 
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+
                     const result = await response.json();
                     console.log("Resultado del servidor:", result);
 
-                    if (response.ok && result.success) {
-                        // Redirigir si la contraseña es correcta
-                        console.log("Contraseña correcta. Redirigiendo...");
+                    if (result.success) {
+                        console.log("Redirigiendo a UserProfile...");
                         window.location.href = "/Crypto/UserProfile";
                     } else {
-                        // Mostrar mensaje de error si la contraseña es incorrecta
                         passwordError.textContent = result.message || "Contraseña incorrecta.";
                         passwordError.style.display = "block";
                     }
                 } catch (error) {
-                    console.error("Error durante la validación de contraseña:", error);
+                    console.error("Error durante la solicitud fetch:", error);
                     passwordError.textContent = "Error al intentar validar la contraseña.";
                     passwordError.style.display = "block";
                 }
@@ -195,6 +200,6 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    @RenderSection("Scripts", required: false)    
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

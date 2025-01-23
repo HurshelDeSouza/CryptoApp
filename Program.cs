@@ -26,6 +26,7 @@ builder.Services.AddDbContext<CryptoDbContext>(options =>
         new MySqlServerVersion(new Version(8, 0, 0)) // Versión de MySQL
     ));
 
+
 // Configura el servicio de correo con SmtpSettings
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
 builder.Services.AddTransient<IEmailService, EmailService>();
