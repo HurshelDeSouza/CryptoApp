@@ -226,7 +226,8 @@ namespace CryptoApp.Controllers
                 customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.Password);
                 await _context.SaveChangesAsync();
 
-                TempData["Message"] = "¡Todo listo! Ya puedes comenzar a utilizar tu nuevo CRM.";
+                TempData["Message"] = "¡Todo listo! Ya puedes comenzar a utilizar GHR I & T .";
+                TempData["CustomerId"] = customer.IdCustomer; // Pasar CustomerId
                 return RedirectToAction("PasswordSuccess");
             }
 
@@ -356,6 +357,12 @@ namespace CryptoApp.Controllers
         [HttpGet]
         public IActionResult SecurityQuestions(int customerId)
         {
+
+            if (customerId <= 0)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             // Carga las preguntas de seguridad disponibles
             var availableQuestions = _context.CustomerQrecoveries.ToList();
 
