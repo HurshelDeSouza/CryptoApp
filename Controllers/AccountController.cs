@@ -355,26 +355,55 @@ namespace CryptoApp.Controllers
         }*/
 
         [HttpGet]
-        public IActionResult SecurityQuestions(int customerId)
+        public async Task<IActionResult> SecurityQuestions(int customerId)
         {
+            var userId = HttpContext.Session.GetString("UserId");
 
+            // Validar si el customerId es válido antes de hacer cualquier operación
             if (customerId <= 0)
             {
                 return RedirectToAction("Login", "Account");
             }
+                       
 
-            // Carga las preguntas de seguridad disponibles
-            var availableQuestions = _context.CustomerQrecoveries.ToList();
+            // Permitir acceso si no hay sesión pero el flujo es de registro
+            if (string.IsNullOrEmpty(userId))
+            {
+                // Validar que el customerId es válido y no se trata de una reconfiguración
+                bool hasSecurityQuestions = await _context.CustomerQuestions
+                    .AnyAsync(q => q.IdCustomer == customerId);
 
-            // Crear el modelo para la vista
+                if (hasSecurityQuestions)
+                {
+                    return RedirectToAction("Dashboard", "Crypto");
+                }
+
+                // Continuar al flujo de preguntas de seguridad
+            }
+            else if (int.Parse(userId) != customerId)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Configurar encabezados para evitar almacenamiento en caché
+            Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "0";
+
+            // Obtener las preguntas de seguridad disponibles
+            var availableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+
+            // Crear el modelo de la vista
             var model = new SecurityQuestionsViewModel
             {
                 CustomerId = customerId,
                 AvailableQuestions = availableQuestions
             };
 
-            return View(model); // Renderiza la vista "SecurityQuestions.cshtml"            
+            return View(model); // Renderizar la vista de preguntas de seguridad
         }
+
+
 
         [HttpPost]
         public async Task<IActionResult> SecurityQuestions(SecurityQuestionsViewModel model)
