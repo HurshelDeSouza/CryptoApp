@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Correo Verificado";
+}
+
+<div class="container text-center">
+    <h2>@ViewBag.Message</h2>
+    <p>Gracias por verificar su correo.</p>
+    <button class="btn btn-primary mt-3" onclick="redirectToLogin()">Continuar</button>
+</div>
+
+@section Scripts {
+    <script>
+        function redirectToLogin() {
+            window.location.href = '/Account/Login';
+        }
+    </script>
+}

@@ -101,6 +101,14 @@ namespace CryptoApp.Controllers
             {
                 return NotFound("Correo no encontrado.");
             }
+            
+
+            // Si el correo ya está validado
+            if (customer.EmailValidated == true)
+            {
+                TempData["Message"] = "Su Email ya ha sido verificado. Ahora puede ingresar al sistema.";
+                return RedirectToAction("EmailAlreadyValidated");
+            }
 
             customer.EmailValidated = true; // Marcar el correo como validado
             await _context.SaveChangesAsync();
@@ -109,6 +117,19 @@ namespace CryptoApp.Controllers
             string encryptedEmail = EncryptEmail(email);
             return RedirectToAction("SetPassword", new { encryptedEmail });
         }
+
+        [HttpGet]
+        public IActionResult EmailAlreadyValidated()
+        {
+            if (TempData["Message"] == null)
+            {
+                return RedirectToAction("Login"); // Redirigir al login si no hay mensaje
+            }
+
+            ViewBag.Message = TempData["Message"]?.ToString();
+            return View();
+        }
+
 
         // Método para enviar el correo de verificación
         private async Task SendVerificationEmail(Customer customer)
@@ -325,35 +346,6 @@ namespace CryptoApp.Controllers
             return RedirectToAction("Login", "Account");
         }
 
-        /* private IActionResult ValidateSession()
-         {
-             var userId = HttpContext.Session.GetString("UserId");
-             if (string.IsNullOrEmpty(userId))
-             {
-                 // Redirigir a la página de inicio de sesión si la sesión no existe
-                 return RedirectToAction("Login", "Account");
-             }
-
-             return null; // La sesión es válida
-         }*/
-
-        /*public IActionResult Dashboard()
-        {
-            var sessionValidation = ValidateSession();
-            if (sessionValidation != null)
-            {
-                return sessionValidation; // Redirige a Login si la sesión no es válida
-            }
-
-            // Lógica del Dashboard
-            return View();
-        }
-
-        public IActionResult SessionExpired()
-        {
-            return View();
-        }*/
-
         [HttpGet]
         public async Task<IActionResult> SecurityQuestions(int customerId)
         {
@@ -402,8 +394,6 @@ namespace CryptoApp.Controllers
 
             return View(model); // Renderizar la vista de preguntas de seguridad
         }
-
-
 
         [HttpPost]
         public async Task<IActionResult> SecurityQuestions(SecurityQuestionsViewModel model)
