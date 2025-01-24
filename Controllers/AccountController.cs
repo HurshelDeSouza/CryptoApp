@@ -256,7 +256,8 @@ namespace CryptoApp.Controllers
                 TempData["Message"] = "¡Todo listo! Ya puedes comenzar a utilizar GHR I & T .";
                 TempData["CustomerId"] = customer.IdCustomer; // Pasar CustomerId
                 //return RedirectToAction("PasswordSuccess");
-                return RedirectToAction("SecurityQuestions", "Account");
+                return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
+
             }
 
             return View(model);
