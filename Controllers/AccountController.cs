@@ -255,7 +255,8 @@ namespace CryptoApp.Controllers
 
                 TempData["Message"] = "¡Todo listo! Ya puedes comenzar a utilizar GHR I & T .";
                 TempData["CustomerId"] = customer.IdCustomer; // Pasar CustomerId
-                return RedirectToAction("PasswordSuccess");
+                //return RedirectToAction("PasswordSuccess");
+                return RedirectToAction("SecurityQuestions", "Account");
             }
 
             return View(model);
@@ -312,6 +313,13 @@ namespace CryptoApp.Controllers
                     TempData["EmailValidationMessage"] = "Su cuenta ya ha sido creada, pero aún no ha validado su correo. Por favor, verifique su bandeja de entrada o correo no deseado y haga clic en el enlace 'Verificar mi correo'.";
                     return RedirectToAction("Login"); // Volver a la vista de Login
                 }
+
+                if (string.IsNullOrEmpty(customer.PasswdLogin) || !customer.PasswdLogin.StartsWith("$2"))
+                {
+                    ModelState.AddModelError("Password", "Contraseña inválida. Por favor, restablezca su contraseña.");
+                    return View(model);
+                }
+
 
                 // Verificar la contraseña
                 if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
@@ -709,7 +717,6 @@ namespace CryptoApp.Controllers
                 
             }          
         }
-
-       
+        
     }
 }
