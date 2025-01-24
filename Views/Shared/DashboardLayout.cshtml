@@ -113,7 +113,7 @@
     </div>
 
     <!-- Modal para Verificar Contraseña -->
-    <div class="modal fade" id="verifyPasswordModal" tabindex="-1" aria-labelledby="verifyPasswordModalLabel" aria-hidden="true">
+    <div class="modal fade" id="verifyPasswordModal" tabindex="-1" aria-labelledby="verifyPasswordModalLabel" aria-describedby="passwordInput" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -139,17 +139,82 @@
         </div>
     </div>
 
+
     <script>
-            document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", () => {
             const verifyPasswordForm = document.querySelector("#verifyPasswordForm");
+            const verifyPasswordBtn = document.querySelector("#verifyPasswordBtn");
             const passwordInput = document.querySelector("#passwordInput");
             const passwordError = document.querySelector("#passwordError");
 
-            // Manejar el evento submit del formulario
+            // Manejar el envío del formulario al presionar Enter o hacer clic en Confirmar
             verifyPasswordForm.addEventListener("submit", async (event) => {
-                event.preventDefault(); // Evita el envío tradicional del formulario
+                event.preventDefault(); // Evitar el envío tradicional del formulario
+
                 const password = passwordInput.value;
+                if (!password) {
+                    passwordError.textContent = "Debe ingresar una contraseña.";
+                    passwordError.style.display = "block";
+                    passwordInput.value = ""; // Limpia el campo después de un error
+                    return;
+                }
+
                 console.log("Iniciando fetch con contraseña:", password);
+
+                try {
+                    const response = await fetch("/Account/VerifyPassword", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ password }),
+                    });
+
+                            if (!response.ok) {
+            const error = await response.json();
+            passwordError.textContent = error.message || "Error en el servidor.";
+            passwordError.style.display = "block";
+            return;
+        }
+
+
+                    const result = await response.json();
+                    if (result.success) {
+                        console.log("Redirigiendo a UserProfile...");
+                        window.location.href = "/Crypto/UserProfile";
+                    } else {
+                        passwordError.textContent = result.message || "Contraseña incorrecta.";
+                        passwordError.style.display = "block";
+                    }
+                } catch (error) {
+                    console.error("Error durante la solicitud fetch:", error);
+                    passwordError.textContent = "Ocurrió un error al verificar la contraseña.";
+                    passwordError.style.display = "block";
+                }
+            });
+
+            // Manejar el clic en el botón Confirmar (para activarlo manualmente)
+            verifyPasswordBtn.addEventListener("click", () => {
+                verifyPasswordForm.requestSubmit(); // Esto dispara el evento submit del formulario
+            });
+
+            // Ocultar mensaje de error al modificar el input
+            passwordInput.addEventListener("input", () => {
+                passwordError.style.display = "none";
+            });
+        });
+    </script>
+
+
+    <!--<script>
+                            document.addEventListener("DOMContentLoaded", () => {
+            const verifyPasswordBtn = document.querySelector("#verifyPasswordBtn");
+            const passwordInput = document.querySelector("#passwordInput");
+            const passwordError = document.querySelector("#passwordError");
+
+            verifyPasswordBtn.addEventListener("click", async () => {
+                const password = passwordInput.value;
+                console.log("Validando contraseña:", password);
 
                 try {
                     const response = await fetch("/Account/VerifyPassword", {
@@ -162,22 +227,20 @@
 
                     console.log("Respuesta HTTP recibida:", response);
 
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! Status: ${response.status}`);
-                    }
-
                     const result = await response.json();
                     console.log("Resultado del servidor:", result);
 
-                    if (result.success) {
-                        console.log("Redirigiendo a UserProfile...");
+                    if (response.ok && result.success) {
+                        // Redirigir si la contraseña es correcta
+                        console.log("Contraseña correcta. Redirigiendo...");
                         window.location.href = "/Crypto/UserProfile";
                     } else {
+                        // Mostrar mensaje de error si la contraseña es incorrecta
                         passwordError.textContent = result.message || "Contraseña incorrecta.";
                         passwordError.style.display = "block";
                     }
                 } catch (error) {
-                    console.error("Error durante la solicitud fetch:", error);
+                    console.error("Error durante la validación de contraseña:", error);
                     passwordError.textContent = "Error al intentar validar la contraseña.";
                     passwordError.style.display = "block";
                 }
@@ -192,6 +255,7 @@
     </script>
 
     <!-- Footer -->
+    -->
     <footer>
         <div class="container">
             <p>&copy; 2025 GHR I & T. Todos los derechos reservados. | <a href="/Crypto/Privacy">Política de Privacidad</a></p>
