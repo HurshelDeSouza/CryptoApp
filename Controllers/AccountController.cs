@@ -41,6 +41,12 @@ namespace CryptoApp.Controllers
                     return View(customer);
                 }
 
+                // Verificar si el teléfono ya está registrado
+                if (await _context.Customers.AnyAsync(c => c.Phone == customer.Phone))
+                {
+                    ModelState.AddModelError("Phone", "Este número de teléfono ya está registrado.");
+                    return View(customer);
+                }
 
                 // Inicializar valores del cliente
                 customer.AcceptPromoEmail = Request.Form["AcceptPromoEmail"] == "true";
