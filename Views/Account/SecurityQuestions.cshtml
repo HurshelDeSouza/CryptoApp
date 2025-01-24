@@ -22,10 +22,10 @@
                 <label for="Q1" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Primera pregunta de seguridad</label>
                 <select id="Q1" asp-for="Q1"
                         asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                        class="form-control question-select question-dropdown" required>
+                        class="form-control question-select question-dropdown equal-width" required>
                     <option value="" disabled selected class="semi-transparent">Seleccione una pregunta</option>
                 </select>
-                <input asp-for="A1" placeholder="Respuesta 1" class="form-control mt-2" required />
+                <input asp-for="A1" placeholder="Respuesta 1" class="form-control mt-2 equal-width" required />
                 <style>
                     .semi-transparent {
                         color: rgba(0, 0, 0, 0.5); /* Texto negro con 50% de opacidad */
@@ -36,29 +36,29 @@
                 <label for="Q2" class="form-label text-muted" style=" position: relative; top: 0; left: 0; transform: translateX(5px);">Segunda pregunta de seguridad</label>
                 <select id="Q2" asp-for="Q2"
                         asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                        class="form-control question-select question-dropdown" required>
+                        class="form-control question-select question-dropdown equal-width" required>
                     <option value="" disabled selected>Seleccione una pregunta</option>
                 </select>
-                <input asp-for="A2" placeholder="Respuesta 2" class="form-control mt-2" required />
+                <input asp-for="A2" placeholder="Respuesta 2" class="form-control mt-2 equal-width" required />
             </div>
 
             <div class="form-group">
                 <label for="Q3" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Tercera pregunta de seguridad</label>
                 <select id="Q3" asp-for="Q3"
                         asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                        class="form-control question-select question-dropdown" required>
+                        class="form-control question-select question-dropdown equal-width" required>
                     <option value="" disabled selected>Seleccione una pregunta</option>
                 </select>
                 <input asp-for="A3" placeholder="Respuesta 3" class="form-control mt-2 equal-width" required />
             </div>
 
-            <button type="submit" class="btn btn-primary" id="submitButton" disabled>Guardar</button>
+            <button type="submit" class="btn btn-primary" style="min-width: 500px; margin: 0 auto; position: relative; top: 0; left: 0; transform: translateX(-29px);" id="submitButton" disabled>Guardar</button>
         </form>
 
         <style>
             .equal-width {
                 width: 100%; /* Hacer que el ancho sea consistente */
-                max-width: 400px; /* Controlar el tamaño máximo */
+                max-width: 500px; /* Controlar el tamaño máximo */
             }
         </style>
 
