@@ -20,12 +20,15 @@ html, body {
 
 /* Contenedor del formulario */
 .login-container {
-    
     padding: 20px;
     background-color: #ffffff;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
-    text-align: center;
+    text-align: left ;    
+}
+/* Clase para centrar elementos */
+.center-content {
+    text-align: center !important; /* Centra el contenido */
 }
 
 /* Logo */
@@ -33,6 +36,8 @@ html, body {
     max-width: 50%;
     height: auto;
     margin-bottom: 8px;
+    display: block; /* Asegura que el logo esté centrado como un elemento de bloque */
+    margin: 0 auto; /* Centra el logo horizontalmente */
 }
 
 /* Títulos */
@@ -45,7 +50,7 @@ h1 {
 p {
     margin-bottom: 20px;
     color: #666;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 /* Formulario */
@@ -58,16 +63,16 @@ form {
     form input[type="email"],
     form input[type="password"],
     form input[type="text"],
-    .phone-input {
+    phone-input[type="text"] {
         padding: 10px;
         border: 1px solid #ccc;
         border-radius: 5px;
-        font-size: 15px;
-        width: 100%;
+        font-size: 14px;
+        width: 93%;
         box-sizing: border-box;
     }
 
-/* Contenedor de teléfono */
+/* Contenedor de teléfono*/ 
 .phone-container {
     display: flex;
     flex-direction: column;
@@ -82,7 +87,7 @@ form {
         margin-bottom: 0.5rem;
     }
 
-/* Campo de teléfono */
+/* Campo de teléfono 
 .phone-input {
     display: flex;
     align-items: center;

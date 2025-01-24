@@ -4,73 +4,77 @@
     ViewData["Title"] = "Registro";
 }
 
-<div class="page-container" style="max-width: 350px; margin: 0 auto;">
+<div class="page-container" style="max-width: 350px; margin: 0 auto; padding-bottom: 50px; min-height: calc(100vh - 100px); display: flex; flex-direction: column; justify-content: center;">
     <div class="login-container">
         <div class="logo">
-            <img src="/images/logo.jpg" alt="Crypto Logo" />
+            <img src="/images/logo.jpg" alt="Crypto Logo" style="width: 200px; height: 125px;" />
         </div>
-        <h1>Crear una cuenta</h1>
-        <p>Vamos a necesitar algunos datos</p>
+
+        <div class="center-content">
+            <br />
+            <h1>Crear una cuenta</h1>
+        </div>
         <form asp-action="Register" method="post">
-    <!-- Campo de correo electrónico -->
+            <!-- Campo de correo electrónico -->
             <div class="form-group">
-                <label for="email">Correo electrónico</label>
+                <label for="email" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Correo electrónico</label>
                 <input asp-for="Email" class="form-control" id="email" placeholder="Correo electrónico" required />
                 <span class="text-danger">
                     @Html.ValidationMessageFor(model => model.Email)
                 </span>
             </div>
 
-    <!-- Campo de nombre -->
-    <div class="form-group">
-        <input asp-for="Nombre" class="form-control" placeholder="Nombre" required />
-        <span class="text-danger">
-            @Html.ValidationMessageFor(model => model.Nombre)
-        </span>
-    </div>
+            <!-- Campo de nombre -->
+            <div class="form-group">
+                <label for="nombre" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Nombre</label>
+                <input asp-for="Nombre" class="form-control" placeholder="Nombre" required />
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.Nombre)
+                </span>
+            </div>
 
-    <!-- Campo de apellido paterno -->
-    <div class="form-group">
-        <input asp-for="ApellidoPaterno" class="form-control" placeholder="Apellido Paterno" required />
-        <span class="text-danger">
-            @Html.ValidationMessageFor(model => model.ApellidoPaterno)
-        </span>
-    </div>
+            <!-- Campo de apellido paterno -->
+            <div class="form-group">
+                <label for="apellidopaterno" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Apellido Paterno</label>
+                <input asp-for="ApellidoPaterno" class="form-control" placeholder="Apellido Paterno" required />
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.ApellidoPaterno)
+                </span>
+            </div>
 
-    <!-- Campo de apellido materno -->
-    <div class="form-group">
-        <input asp-for="ApellidoMaterno" class="form-control" placeholder="Apellido Materno" />
-        <span class="text-danger">
-            @Html.ValidationMessageFor(model => model.ApellidoMaterno)
-        </span>
-    </div>
+            <!-- Campo de apellido materno -->
+            <div class="form-group">
+                <label for="apellidomaterno" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Apellido Materno</label>
+                <input asp-for="ApellidoMaterno" class="form-control" placeholder="Apellido Materno" />
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.ApellidoMaterno)
+                </span>
+            </div>
 
-    <!-- Campo de teléfono -->
-    <div class="form-group">
-        <label for="phone" class="field-label">Teléfono</label>
-        <input type="tel" id="phone" 
-               asp-for="Phone" 
-               class="form-control"
-               placeholder="Teléfono" 
-               required 
-               pattern="^\d{8,15}$" 
-               title="Ingresa un número de teléfono válido de 10 a 15 dígitos." />
-        <span class="text-danger">
-            @Html.ValidationMessageFor(model => model.Phone)
-        </span>
-    </div>
+            <!-- Campo de teléfono -->
+            <div class="form-group">
+                <label for="phone" class="field-label form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Teléfono</label>
+                <input type="tel" id="phone"
+                       asp-for="Phone"
+                       class="form-control"
+                       placeholder="Teléfono"
+                       required
+                       pattern="^\d{8,15}$"
+                       title="Ingresa un número de teléfono válido de 8 a 15 dígitos." />
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.Phone)
+                </span>
+            </div>
 
-    <!-- Checkbox para recibir notificaciones -->
-    <div class="form-group">
-        <input type="checkbox" name="AcceptPromoEmail" value="true" @(Model.AcceptPromoEmail == true ? "checked" : "") />
-        <label for="AcceptPromoEmail">Deseo recibir notificaciones de promociones</label>
-    </div>
+            <!-- Checkbox para recibir notificaciones -->
+            <div class="form-group">
+                <input type="checkbox" name="AcceptPromoEmail" value="true" @(Model.AcceptPromoEmail == true ? "checked" : "") />
+                <label for="AcceptPromoEmail">Recibir notificaciones y promociones</label>
+            </div>
 
-    <!-- Botón de registro -->
-    <button type="submit" class="btn btn-primary">Crear Mi Cuenta</button>
-</form>
-
-
+            <!-- Botón de registro -->
+            <button type="submit" class="btn btn-primary">Crear Mi Cuenta</button>
+        </form>
     </div>
 </div>
 

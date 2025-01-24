@@ -7,9 +7,13 @@
 <div class="page-container" style="max-width: 350px; margin: 0 auto;">
     <div class="login-container">
         <div class="logo">
-            <img src="/images/logo.jpg" alt="Crypto Logo" />
+            <img src="/images/logo.jpg" alt="Crypto Logo" style="width: 500px; height: 150px;" />
         </div>
-        <h1>INVESTMENTS & TRADING</h1>
+
+        <div class="center-content">
+            <br />
+            <h1>INVESTMENTS & TRADING</h1>
+        </div>
 
         @if (TempData["EmailValidationMessage"] != null)
         {
@@ -22,7 +26,7 @@
             <!-- Campo de correo electrónico -->
             <div class="form-group">
                 <div class="form-group">
-                    <label for="email">Correo electrónico</label>
+                    <label for="email" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Correo electrónico</label>
                     <input asp-for="Email" class="form-control" id="email" placeholder="Correo electrónico" required />
                     <span class="text-danger">
                         @Html.ValidationMessageFor(model => model.Email)
@@ -32,6 +36,7 @@
 
             <!-- Campo de contraseña -->
             <div class="form-group">
+                <label for="password" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Contraseña</label>
                 <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" required />
                 <!-- Mostrar error específico del campo Password -->
                 <span class="text-danger">
@@ -72,9 +77,12 @@
                 });
             });
         </script>
+        <div class="center-content">
+            <br />
+            <a href="/Account/Register" class="register-link">
+                Crear cuenta
+            </a>
+        </div>
 
-        <a href="/Account/Register" class="register-link">
-            Crear cuenta
-        </a>
     </div>
 </div>
