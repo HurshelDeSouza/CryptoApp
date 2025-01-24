@@ -1,9 +1,17 @@
-﻿namespace CryptoApp.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace CryptoApp.Models
 {
     public class LoginViewModel
     {
-        public string Email { get; set; }
-        public string Password { get; set; }
-        // public bool RememberMe { get; set; } // si deseas esta opción
+        [Required(ErrorMessage = "El correo es obligatorio.")]
+        [EmailAddress(ErrorMessage = "Ingresa un correo válido.")]
+        [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
+          ErrorMessage = "Ingresa un correo válido.")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "La contraseña es obligatoria.")]
+        public string? Password { get; set; }
     }
+
 }

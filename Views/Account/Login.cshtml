@@ -21,11 +21,13 @@
         <form asp-action="Login" asp-controller="Account" method="post">
             <!-- Campo de correo electrónico -->
             <div class="form-group">
-                <input asp-for="Email" class="form-control" placeholder="Correo electrónico" required />
-                <!-- Mostrar error específico del campo Email -->
-                <span class="text-danger">
-                    @Html.ValidationMessageFor(model => model.Email)
-                </span>
+                <div class="form-group">
+                    <label for="email">Correo electrónico</label>
+                    <input asp-for="Email" class="form-control" id="email" placeholder="Correo electrónico" required />
+                    <span class="text-danger">
+                        @Html.ValidationMessageFor(model => model.Email)
+                    </span>
+                </div>
             </div>
 
             <!-- Campo de contraseña -->
@@ -45,9 +47,31 @@
 
             <!-- Botón de inicio de sesión -->
             <button type="submit" class="btn btn-primary">Entrar</button>
-            
         </form>
 
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const form = document.querySelector("form");
+                const emailInput = document.querySelector("#email");
+                const emailError = document.createElement("span");
+                emailError.className = "text-danger";
+                emailInput.insertAdjacentElement("afterend", emailError);
+
+                form.addEventListener("submit", (event) => {
+                    const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                    if (!emailRegex.test(emailInput.value)) {
+                        event.preventDefault(); // Evita el envío del formulario
+                        emailError.textContent = "Por favor, ingresa un correo válido.";
+                    } else {
+                        emailError.textContent = ""; // Limpia el mensaje de error si es válido
+                    }
+                });
+
+                emailInput.addEventListener("input", () => {
+                    emailError.textContent = ""; // Limpia el mensaje de error al modificar el campo
+                });
+            });
+        </script>
 
         <a href="/Account/Register" class="register-link">
             Crear cuenta

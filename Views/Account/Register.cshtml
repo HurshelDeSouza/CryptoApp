@@ -12,30 +12,64 @@
         <h1>Crear una cuenta</h1>
         <p>Vamos a necesitar algunos datos</p>
         <form asp-action="Register" method="post">
-    <input asp-for="Email" placeholder="Correo electrónico" required 
-           data-val="true" 
-           data-val-regex="Ingresa un correo válido." 
-           data-val-regex-pattern="^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" />
-    <span class="text-danger">
-        @Html.ValidationMessageFor(model => model.Email)
-    </span>
-    <input asp-for="Nombre" placeholder="Nombre" required />
-    <input asp-for="ApellidoPaterno" placeholder="Apellido Paterno" required />
-    <input asp-for="ApellidoMaterno" placeholder="Apellido Materno" />
+    <!-- Campo de correo electrónico -->
+            <div class="form-group">
+                <label for="email">Correo electrónico</label>
+                <input asp-for="Email" class="form-control" id="email" placeholder="Correo electrónico" required />
+                <span class="text-danger">
+                    @Html.ValidationMessageFor(model => model.Email)
+                </span>
+            </div>
 
-    <div class="phone-container">
+    <!-- Campo de nombre -->
+    <div class="form-group">
+        <input asp-for="Nombre" class="form-control" placeholder="Nombre" required />
+        <span class="text-danger">
+            @Html.ValidationMessageFor(model => model.Nombre)
+        </span>
+    </div>
+
+    <!-- Campo de apellido paterno -->
+    <div class="form-group">
+        <input asp-for="ApellidoPaterno" class="form-control" placeholder="Apellido Paterno" required />
+        <span class="text-danger">
+            @Html.ValidationMessageFor(model => model.ApellidoPaterno)
+        </span>
+    </div>
+
+    <!-- Campo de apellido materno -->
+    <div class="form-group">
+        <input asp-for="ApellidoMaterno" class="form-control" placeholder="Apellido Materno" />
+        <span class="text-danger">
+            @Html.ValidationMessageFor(model => model.ApellidoMaterno)
+        </span>
+    </div>
+
+    <!-- Campo de teléfono -->
+    <div class="form-group">
         <label for="phone" class="field-label">Teléfono</label>
-        <div class="phone-input">
-            <input type="tel" id="phone" asp-for="Phone" required/>
-        </div>
+        <input type="tel" id="phone" 
+               asp-for="Phone" 
+               class="form-control"
+               placeholder="Teléfono" 
+               required 
+               pattern="^\d{8,15}$" 
+               title="Ingresa un número de teléfono válido de 10 a 15 dígitos." />
+        <span class="text-danger">
+            @Html.ValidationMessageFor(model => model.Phone)
+        </span>
     </div>
 
-    <div class="checkbox-container">
+    <!-- Checkbox para recibir notificaciones -->
+    <div class="form-group">
         <input type="checkbox" name="AcceptPromoEmail" value="true" @(Model.AcceptPromoEmail == true ? "checked" : "") />
-                <label for="AcceptPromoEmail">Deseo recibir notificaciones de promociones</label>
+        <label for="AcceptPromoEmail">Deseo recibir notificaciones de promociones</label>
     </div>
-    <button type="submit">Crear Mi Cuenta</button>
+
+    <!-- Botón de registro -->
+    <button type="submit" class="btn btn-primary">Crear Mi Cuenta</button>
 </form>
+
 
     </div>
 </div>
@@ -43,6 +77,31 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.querySelector("form");
+        const emailInput = document.querySelector("#email");
+        const emailError = document.createElement("span");
+        emailError.className = "text-danger";
+        emailInput.insertAdjacentElement("afterend", emailError);
+
+        form.addEventListener("submit", (event) => {
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailRegex.test(emailInput.value)) {
+                event.preventDefault(); // Evita el envío del formulario
+                emailError.textContent = "Por favor, ingresa un correo válido.";
+            } else {
+                emailError.textContent = ""; // Limpia el mensaje de error si es válido
+            }
+        });
+
+        emailInput.addEventListener("input", () => {
+            emailError.textContent = ""; // Limpia el mensaje de error al modificar el campo
+        });
+    });
+</script>
+
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const input = document.querySelector("#phone");
