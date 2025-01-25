@@ -1,4 +1,5 @@
 using CryptoApp.Models;
+using CryptoApp.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure; // Necesario para MySqlServerVersion
@@ -7,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews(); // Configuración básica para controladores y vistas
+builder.Services.AddScoped<TemplateService>();
+
 
 // Agregar soporte para TempData con Session
 builder.Services.AddControllersWithViews()
@@ -30,6 +33,7 @@ builder.Services.AddDbContext<CryptoDbContext>(options =>
 // Configura el servicio de correo con SmtpSettings
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
 builder.Services.AddTransient<IEmailService, EmailService>();
+
 
 var app = builder.Build();
 

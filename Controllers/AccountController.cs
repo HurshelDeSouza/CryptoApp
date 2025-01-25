@@ -1,4 +1,5 @@
 ﻿using CryptoApp.Models;
+using CryptoApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -11,14 +12,16 @@ namespace CryptoApp.Controllers
 
     public class AccountController : Controller
     {
+        private readonly TemplateService _templateService;
         private readonly CryptoDbContext _context;
         private readonly IEmailService _emailService;
         private readonly string secretKey = "TuClaveSecretaMuySegura"; // Mueve esto a appsettings.json para mayor seguridad
 
-        public AccountController(CryptoDbContext context, IEmailService emailService)
+        public AccountController(CryptoDbContext context, IEmailService emailService, TemplateService templateService)
         {
             _context = context;
             _emailService = emailService;
+            _templateService = templateService;
         }
 
         // Mostrar el formulario de registro
