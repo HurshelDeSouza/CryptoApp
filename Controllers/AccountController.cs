@@ -110,7 +110,7 @@ namespace CryptoApp.Controllers
             {
                 return NotFound("Correo no encontrado.");
             }
-            
+
 
             // Si el correo ya está validado
             if (customer.EmailValidated == true)
@@ -303,7 +303,7 @@ namespace CryptoApp.Controllers
             if (ModelState.IsValid)
             {
                 // Buscar al cliente por correo electrónico
-                var customer= await _context.Customers
+                var customer = await _context.Customers
                     .FirstOrDefaultAsync(c => c.Email == model.Email);
 
                 if (customer == null)
@@ -404,7 +404,7 @@ namespace CryptoApp.Controllers
         [HttpGet("Account/SecurityQuestions")]
         public async Task<IActionResult> SecurityQuestions(string token)
         {
-            
+
             if (string.IsNullOrEmpty(token))
             {
                 return RedirectToAction("Login", "Account");
@@ -672,7 +672,7 @@ namespace CryptoApp.Controllers
                 model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
             }
-            else 
+            else
             if (!ModelState.IsValid)
             {
                 Console.WriteLine("ModelState no es válido.");
@@ -723,11 +723,11 @@ namespace CryptoApp.Controllers
                     model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                     return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
                 }
-               
+
                 Console.WriteLine("Preguntas válidas. Procediendo con eliminación.");
 
                 // Iniciar transacción
-               
+
 
                 // Eliminar preguntas existentes para el cliente
                 var existingQuestions = await _context.CustomerQuestions
@@ -796,9 +796,9 @@ namespace CryptoApp.Controllers
                 ModelState.AddModelError("", $"Error al actualizar las preguntas: {ex.Message}");
                 model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
-                
-            }          
+
+            }
         }
-        
+
     }
 }
