@@ -112,7 +112,8 @@ namespace CryptoApp.Controllers
             // Si el correo ya está validado
             if (customer.EmailValidated == true)
             {
-                TempData["Message"] = "Su Email ya ha sido verificado. Ahora puede ingresar al sistema.";
+                TempData["Message"] = "Su Email ya ha sido verificado. <br>" +
+                    "Ahora puede ingresar al sistema.";
                 return RedirectToAction("EmailAlreadyValidated");
             }
 
@@ -483,6 +484,17 @@ namespace CryptoApp.Controllers
                 ModelState.AddModelError("", "El token es inválido o ha expirado.");
                 model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View(model);
+            }
+
+            // Validar que el cliente no tenga ya preguntas configuradas
+            bool hasSecurityQuestions = await _context.CustomerQuestions
+                .AnyAsync(q => q.IdCustomer == customerId);
+
+            if (hasSecurityQuestions)
+            {
+                // Si ya tiene preguntas configuradas, redirigir al Dashboard
+                TempData["Message"] = "Ya tienes preguntas de seguridad configuradas.";
+                return RedirectToAction("Dashboard", "Crypto");
             }
 
             model.CustomerId = customerId;

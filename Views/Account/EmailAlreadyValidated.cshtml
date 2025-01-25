@@ -3,9 +3,10 @@
 }
 
 <div class="container text-center">
-    <h2>@ViewBag.Message</h2>
+    <h2>@Html.Raw(TempData["Message"])</h2>
     <p>Gracias por verificar su correo.</p>
-    <button class="btn btn-primary mt-3" onclick="redirectToLogin()">Continuar</button>
+    <a href="@Url.Action("Login", "Account")" class="btn btn-primary mt-3">Continuar</a>
+    
 </div>
 
 @section Scripts {
