@@ -256,7 +256,8 @@ namespace CryptoApp.Controllers
                 TempData["Message"] = "¡Todo listo! Ya puedes comenzar a utilizar GHR I & T .";
                 TempData["CustomerId"] = customer.IdCustomer; // Pasar CustomerId
                 //return RedirectToAction("PasswordSuccess");
-                return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
+                string encryptedCustomerId = EncryptEmail(customer.IdCustomer.ToString());
+                return RedirectToAction("SecurityQuestions", "Account", new { token = encryptedCustomerId });
 
             }
 
@@ -338,7 +339,10 @@ namespace CryptoApp.Controllers
                 if (!hasSecurityQuestions)
                 {
                     // Redirigir al formulario de configuración de preguntas de seguridad
-                    return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
+                    string encryptedCustomerId = EncryptEmail(customer.IdCustomer.ToString());
+                    return RedirectToAction("SecurityQuestions", "Account", new { token = encryptedCustomerId });
+
+                    //return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
                 }
 
                 // Si ya están configuradas, iniciar sesión y redirigir al Dashboard
@@ -393,17 +397,29 @@ namespace CryptoApp.Controllers
             return RedirectToAction("Login", "Account");
         }
 
-        [HttpGet]
-        public async Task<IActionResult> SecurityQuestions(int customerId)
+        [HttpGet("Account/SecurityQuestions")]
+        public async Task<IActionResult> SecurityQuestions(string token)
         {
+            
+            if (string.IsNullOrEmpty(token))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+
+            // Desencriptar el token para obtener el customerId
+            string decryptedCustomerId = DecryptEmail(token);
+            if (string.IsNullOrEmpty(decryptedCustomerId) || !int.TryParse(decryptedCustomerId, out int customerId))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             var userId = HttpContext.Session.GetString("UserId");
 
-            // Validar si el customerId es válido antes de hacer cualquier operación
             if (customerId <= 0)
             {
                 return RedirectToAction("Login", "Account");
             }
-                       
 
             // Permitir acceso si no hay sesión pero el flujo es de registro
             if (string.IsNullOrEmpty(userId))
@@ -436,13 +452,14 @@ namespace CryptoApp.Controllers
             var model = new SecurityQuestionsViewModel
             {
                 CustomerId = customerId,
-                AvailableQuestions = availableQuestions
+                AvailableQuestions = availableQuestions,
+                Token = token
             };
 
             return View(model); // Renderizar la vista de preguntas de seguridad
         }
 
-        [HttpPost]
+        [HttpPost("Account/SecurityQuestions")]
         public async Task<IActionResult> SecurityQuestions(SecurityQuestionsViewModel model)
         {
 
@@ -452,6 +469,23 @@ namespace CryptoApp.Controllers
                 model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View(model);
             }
+
+            if (string.IsNullOrEmpty(Request.Form["Token"]))
+            {
+                ModelState.AddModelError("", "El token no es válido.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                return View(model);
+            }
+
+            string decryptedCustomerId = DecryptEmail(Request.Form["Token"]);
+            if (string.IsNullOrEmpty(decryptedCustomerId) || !int.TryParse(decryptedCustomerId, out int customerId))
+            {
+                ModelState.AddModelError("", "El token es inválido o ha expirado.");
+                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                return View(model);
+            }
+
+            model.CustomerId = customerId;
 
 
             if (model.CustomerId <= 0)
