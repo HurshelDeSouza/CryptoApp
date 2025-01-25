@@ -312,6 +312,8 @@ namespace CryptoApp.Controllers
                 if (customer.EmailValidated != true) // Verifica si es false o null
                 {
                     TempData["EmailValidationMessage"] = "Su cuenta ya ha sido creada, pero aún no ha validado su correo. Por favor, verifique su bandeja de entrada o correo no deseado y haga clic en el enlace 'Verificar mi correo'.";
+                    TempData["ResendEmailOption"] = true; // Activar la opción para reenviar el correo
+                    TempData["CustomerEmail"] = customer.Email; // Guardar el correo para reenviar
                     return RedirectToAction("Login"); // Volver a la vista de Login
                 }
 
@@ -347,6 +349,36 @@ namespace CryptoApp.Controllers
             }
 
             return View(model);
+        }
+
+        // Acción para reenviar el correo de confirmación
+        [HttpPost]
+        public async Task<IActionResult> ResendConfirmationEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                TempData["EmailResendError"] = "No se proporcionó un correo válido.";
+                return RedirectToAction("Login");
+            }
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == email);
+
+            if (customer == null)
+            {
+                TempData["EmailResendError"] = "El correo ingresado no está registrado.";
+                return RedirectToAction("Login");
+            }
+
+            if (customer.EmailValidated == true)
+            {
+                TempData["EmailResendError"] = "El correo ya ha sido validado.";
+                return RedirectToAction("Login");
+            }
+
+            // Reenviar el correo de verificación
+            await SendVerificationEmail(customer);
+            TempData["EmailResendSuccess"] = "El correo de confirmación ha sido reenviado.";
+            return RedirectToAction("Login");
         }
 
         [HttpGet]
