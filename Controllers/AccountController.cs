@@ -324,7 +324,7 @@ namespace CryptoApp.Controllers
 
                 if (string.IsNullOrEmpty(customer.PasswdLogin) || !customer.PasswdLogin.StartsWith("$2"))
                 {
-                    ModelState.AddModelError("Password", "Contraseña inválida. Por favor, restablezca su contraseña.");
+                    ModelState.AddModelError("Password", "Contraseña inválida.");
                     return View(model);
                 }
 
