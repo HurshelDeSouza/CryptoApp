@@ -328,10 +328,48 @@ namespace CryptoApp.Controllers
                     return View(model);
                 }
 
+                // Verificar si la cuenta está bloqueada
+                if (customer.LockedUp.HasValue && customer.LockedUp.Value > DateTime.UtcNow)
+                {
+                    TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ"); // Formato ISO 8601
+                    TempData["IsBlocked"] = true; // Indicar que la cuenta está bloqueada
+
+                    // Asegurar que TempData se mantiene en la redirección
+                    TempData.Keep("BlockedUntil");
+                    TempData.Keep("IsBlocked");
+
+                    Console.WriteLine($"Fecha de desbloqueo asignada: {TempData["BlockedUntil"]}");
+
+                    return RedirectToAction("Login"); // Redirigir a la misma vista
+                }
+                // Verificar la contraseña
+                if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
+                {
+                    customer.FailedLoginAttempts = (customer.FailedLoginAttempts ?? 0) + 1;
+
+                    // Bloquear la cuenta después de 3 intentos fallidos
+                    if (customer.FailedLoginAttempts >= 3)
+                    {
+                        customer.LockedUp = DateTime.UtcNow.AddMinutes(1); // Bloquear por 15 minutos
+                        await _context.SaveChangesAsync();
+
+                        TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ"); // Asignar fecha de bloqueo
+                        TempData.Keep("BlockedUntil");
+                    }
+
+                    await _context.SaveChangesAsync();
+                    return View(model);
+                }
+
+                // Restablecer intentos fallidos después de un inicio de sesión exitoso
+                customer.FailedLoginAttempts = 0;
+                customer.LockedUp = null; // Eliminar bloqueo si existía
+                await _context.SaveChangesAsync();
 
                 // Verificar la contraseña
                 if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
                 {
+
                     ModelState.AddModelError("Password", "La contraseña es incorrecta.");
                     return View(model); // Volver a la vista con el mensaje de error
                 }

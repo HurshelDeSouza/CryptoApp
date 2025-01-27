@@ -1,0 +1,126 @@
+﻿@model SecurityQuestionsViewModel
+
+<form asp-action="VerifySecurityQuestions" method="post" id="securityForm">
+    <input type="hidden" asp-for="Token" />
+    <div class="form-group">
+        <label for="Q1" class="form-label text-muted">Primera pregunta de seguridad</label>
+        <select id="Q1" asp-for="Q1"
+                asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                class="form-control question-select question-dropdown" required>
+            <option value="" disabled selected>Seleccione una pregunta</option>
+        </select>
+        <input asp-for="A1" placeholder="Respuesta 1" class="form-control mt-2" required />
+    </div>
+
+    <div class="form-group mt-3">
+        <label for="Q2" class="form-label text-muted">Segunda pregunta de seguridad</label>
+        <select id="Q2" asp-for="Q2"
+                asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                class="form-control question-select question-dropdown" required>
+            <option value="" disabled selected>Seleccione una pregunta</option>
+        </select>
+        <input asp-for="A2" placeholder="Respuesta 2" class="form-control mt-2" required />
+    </div>
+
+    <div class="form-group mt-3">
+        <label for="Q3" class="form-label text-muted">Tercera pregunta de seguridad</label>
+        <select id="Q3" asp-for="Q3"
+                asp-items="@(new SelectList(Model.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
+                class="form-control question-select question-dropdown" required>
+            <option value="" disabled selected>Seleccione una pregunta</option>
+        </select>
+        <input asp-for="A3" placeholder="Respuesta 3" class="form-control mt-2" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3 w-100">Verificar</button>
+</form>
+
+<script>
+    @* JavaScript para Validar y Activar el Botón*@
+        document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("securityForm");
+        const submitButton = document.getElementById("submitButton");
+
+        // Función para verificar si todos los campos están llenos
+        function validateForm() {
+            const selectFields = form.querySelectorAll("select");
+            const inputFields = form.querySelectorAll("input[type='text']");
+
+            // Verificar que todas las preguntas están seleccionadas y las respuestas no están vacías
+            const allFilled = [...selectFields].every(select => select.value !== "") &&
+                              [...inputFields].every(input => input.value.trim() !== "");
+
+            // Activar o desactivar el botón
+            submitButton.disabled = !allFilled;
+        }
+
+        // Agregar eventos de cambio y entrada en los campos para validar dinámicamente
+        form.addEventListener("input", validateForm);
+        form.addEventListener("change", validateForm);
+    });
+            window.addEventListener("popstate", function (event) {
+        // Redirigir al usuario si presiona "Atrás"
+        alert("No puedes regresar a esta página.");
+        window.location.href = "/Account/Login"; // Cambia a una URL válida
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        const selectQ1 = document.getElementById("Q1");
+        const selectQ2 = document.getElementById("Q2");
+        const selectQ3 = document.getElementById("Q3");
+
+        // Ocultar las opciones seleccionadas en los demás selects
+        function updateAvailableOptions() {
+            const selectedValues = new Set([
+                selectQ1.value,
+                selectQ2.value,
+                selectQ3.value,
+            ]);
+
+            // Filtrar opciones disponibles en cada select
+            [selectQ1, selectQ2, selectQ3].forEach((select, index) => {
+                Array.from(select.options).forEach((option) => {
+                    if (selectedValues.has(option.value) && option.value !== "") {
+                        option.style.display = "none";
+                    } else {
+                        option.style.display = "block";
+                    }
+                });
+            });
+        }
+
+        // Escuchar cambios en los selects
+        [selectQ1, selectQ2, selectQ3].forEach((select) => {
+            select.addEventListener("change", updateAvailableOptions);
+        });
+
+        // Inicializar opciones al cargar la página
+        updateAvailableOptions();
+    });
+</script>
+
+@*<script>
+                document.querySelector('[data-bs-target="#securityQuestionsModal"]').addEventListener('click', function () {
+        const email = document.querySelector('#Email').value;
+
+        if (!email) {
+            alert('Por favor, ingresa tu correo electrónico.');
+            return;
+        }
+
+        fetch(`/Account/GetSecurityQuestionsPartial?email=${encodeURIComponent(email)}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error al cargar las preguntas de seguridad.');
+                }
+                return response.text();
+            })
+            .then(html => {
+                document.querySelector('#securityQuestionsModal .modal-body').innerHTML = html;
+            })
+            .catch(error => {
+                console.error(error);
+                alert('No se pudo cargar el formulario de preguntas de seguridad.');
+            });
+    });
+
+</script>*@

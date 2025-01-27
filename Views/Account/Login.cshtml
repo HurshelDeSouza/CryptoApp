@@ -61,12 +61,12 @@
 
             <!-- Campo de contraseña -->
             <div class="form-group">
-                <label for="password" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Contraseña</label>
+                <label for="password" class="form-label text-muted">Contraseña</label>
                 <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" required />
-                <!-- Mostrar error específico del campo Password -->
-                <span class="text-danger">
-                    @Html.ValidationMessageFor(model => model.Password)
-                </span>
+                <span class="text-danger">@Html.ValidationMessageFor(model => model.Password)</span>
+
+                <!-- Contenedor para mostrar el tiempo restante -->
+                <div id="blockedMessage" class="text-danger" style="margin-top: 5px; font-size: 0.9em;"></div>
             </div>
 
             <!-- Checkbox para "No cerrar sesión" -->
@@ -80,6 +80,42 @@
         </form>
 
         <script>
+                    // Obtener el tiempo de desbloqueo del servidor
+                     const blockedUntil = "@TempData["BlockedUntil"]";
+
+            console.log("Valor recibido en la vista (blockedUntil):", blockedUntil);
+
+            if (blockedUntil) {
+                const blockedMessage = document.getElementById("blockedMessage");
+                const unlockTime = new Date(blockedUntil); // Convertir a objeto Date
+
+                if (isNaN(unlockTime.getTime())) {
+                    console.error("La fecha proporcionada no es válida:", blockedUntil);
+                    blockedMessage.textContent = "Error al calcular el tiempo restante.";
+                } else {
+                    function updateCountdown() {
+                        const now = new Date();
+                        const remainingTime = unlockTime - now;
+
+                        if (remainingTime <= 0) {
+                            blockedMessage.textContent = ""; // Limpiar mensaje si ya se desbloqueó
+                            return;
+                        }
+
+                        const minutes = Math.floor(remainingTime / 60000);
+                        const seconds = Math.floor((remainingTime % 60000) / 1000);
+
+                        blockedMessage.textContent = `Cuenta bloqueada. Tiempo restante: ${minutes} minutos y ${seconds} segundos.`;
+
+                        setTimeout(updateCountdown, 1000); // Actualizar cada segundo
+                    }
+
+                    updateCountdown();
+                }
+            } else {
+                console.error("blockedUntil no fue proporcionado o es nulo.");
+            }
+
             document.addEventListener("DOMContentLoaded", () => {
                 const form = document.querySelector("form");
                 const emailInput = document.querySelector("#email");
