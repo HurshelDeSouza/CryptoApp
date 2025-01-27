@@ -300,101 +300,76 @@ namespace CryptoApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
+                return View(model); // Retorna con errores de validación
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == model.Email);
+
+            if (customer == null)
             {
-                // Buscar al cliente por correo electrónico
-                var customer = await _context.Customers
-                    .FirstOrDefaultAsync(c => c.Email == model.Email);
-
-                if (customer == null)
-                {
-                    // Agregar mensaje de error específico al campo Email
-                    ModelState.AddModelError("Email", "El correo ingresado no está registrado.");
-                    return View(model); // Volver a la vista con el mensaje de error
-                }
-
-                // Verificar si el correo está validado
-                if (customer.EmailValidated != true) // Verifica si es false o null
-                {
-                    TempData["EmailValidationMessage"] = "Su cuenta ya ha sido creada, pero aún no ha validado su correo. Por favor, verifique su bandeja de entrada o correo no deseado y haga clic en el enlace 'Verificar mi correo'.";
-                    TempData["ResendEmailOption"] = true; // Activar la opción para reenviar el correo
-                    TempData["CustomerEmail"] = customer.Email; // Guardar el correo para reenviar
-                    return RedirectToAction("Login"); // Volver a la vista de Login
-                }
-
-                if (string.IsNullOrEmpty(customer.PasswdLogin) || !customer.PasswdLogin.StartsWith("$2"))
-                {
-                    ModelState.AddModelError("Password", "Contraseña inválida.");
-                    return View(model);
-                }
-
-                // Verificar si la cuenta está bloqueada
-                if (customer.LockedUp.HasValue && customer.LockedUp.Value > DateTime.UtcNow)
-                {
-                    TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ"); // Formato ISO 8601
-                    TempData["IsBlocked"] = true; // Indicar que la cuenta está bloqueada
-
-                    // Asegurar que TempData se mantiene en la redirección
-                    TempData.Keep("BlockedUntil");
-                    TempData.Keep("IsBlocked");
-
-                    Console.WriteLine($"Fecha de desbloqueo asignada: {TempData["BlockedUntil"]}");
-
-                    return RedirectToAction("Login"); // Redirigir a la misma vista
-                }
-                // Verificar la contraseña
-                if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
-                {
-                    customer.FailedLoginAttempts = (customer.FailedLoginAttempts ?? 0) + 1;
-
-                    // Bloquear la cuenta después de 3 intentos fallidos
-                    if (customer.FailedLoginAttempts >= 3)
-                    {
-                        customer.LockedUp = DateTime.UtcNow.AddMinutes(1); // Bloquear por 15 minutos
-                        await _context.SaveChangesAsync();
-
-                        TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ"); // Asignar fecha de bloqueo
-                        TempData.Keep("BlockedUntil");
-                    }
-
-                    await _context.SaveChangesAsync();
-                    return View(model);
-                }
-
-                // Restablecer intentos fallidos después de un inicio de sesión exitoso
-                customer.FailedLoginAttempts = 0;
-                customer.LockedUp = null; // Eliminar bloqueo si existía
-                await _context.SaveChangesAsync();
-
-                // Verificar la contraseña
-                if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
-                {
-
-                    ModelState.AddModelError("Password", "La contraseña es incorrecta.");
-                    return View(model); // Volver a la vista con el mensaje de error
-                }
-
-                // Verificar si las preguntas de seguridad están configuradas
-                bool hasSecurityQuestions = await _context.CustomerQuestions
-                    .AnyAsync(q => q.IdCustomer == customer.IdCustomer);
-
-                if (!hasSecurityQuestions)
-                {
-                    // Redirigir al formulario de configuración de preguntas de seguridad
-                    string encryptedCustomerId = EncryptEmail(customer.IdCustomer.ToString());
-                    return RedirectToAction("SecurityQuestions", "Account", new { token = encryptedCustomerId });
-
-                    //return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
-                }
-
-                // Si ya están configuradas, iniciar sesión y redirigir al Dashboard
-                HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
-                HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
-
-                return RedirectToAction("Dashboard", "Crypto");
+                ModelState.AddModelError("Email", "El correo ingresado no está registrado.");
+                return View(model);
             }
 
-            return View(model);
+            if (customer.EmailValidated != true)
+            {
+                TempData["EmailValidationMessage"] = "Su cuenta ya ha sido creada, pero aún no ha validado su correo.";
+                TempData["ResendEmailOption"] = true;
+                TempData["CustomerEmail"] = customer.Email;
+                return RedirectToAction("Login");
+            }
+
+            if (string.IsNullOrEmpty(customer.PasswdLogin) || !customer.PasswdLogin.StartsWith("$2"))
+            {
+                ModelState.AddModelError("Password", "Contraseña inválida.");
+                return View(model);
+            }
+
+            if (customer.LockedUp.HasValue && customer.LockedUp.Value > DateTime.UtcNow)
+            {
+                TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                TempData.Keep("BlockedUntil");
+                return RedirectToAction("Login");
+            }
+
+            if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
+            {
+                customer.FailedLoginAttempts = (customer.FailedLoginAttempts ?? 0) + 1;
+
+                if (customer.FailedLoginAttempts >= 3)
+                {
+                    customer.LockedUp = DateTime.UtcNow.AddMinutes(1);
+                    TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                    TempData.Keep("BlockedUntil");
+                }
+
+                await _context.SaveChangesAsync();
+                ModelState.AddModelError("Password", "La contraseña es incorrecta.");
+                return View(model);
+            }
+
+            // Inicio de sesión exitoso
+            customer.FailedLoginAttempts = 0;
+            customer.LockedUp = null;
+            await _context.SaveChangesAsync();
+
+            // Verificar si las preguntas de seguridad están configuradas
+            bool hasSecurityQuestions = await _context.CustomerQuestions
+                .AnyAsync(q => q.IdCustomer == customer.IdCustomer);
+
+            if (!hasSecurityQuestions)
+            {
+                // Redirigir al formulario de configuración de preguntas de seguridad
+                string encryptedCustomerId = EncryptEmail(customer.IdCustomer.ToString());
+                return RedirectToAction("SecurityQuestions", "Account", new { token = encryptedCustomerId });
+
+                //return RedirectToAction("SecurityQuestions", "Account", new { customerId = customer.IdCustomer });
+            }
+
+            HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
+            HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
+
+            return RedirectToAction("Dashboard", "Crypto");
         }
 
         // Acción para reenviar el correo de confirmación
