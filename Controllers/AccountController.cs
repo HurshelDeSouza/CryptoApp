@@ -845,5 +845,107 @@ namespace CryptoApp.Controllers
             }
         }
 
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View(); // Muestra un formulario para ingresar el correo
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                ModelState.AddModelError("Email", "Por favor, ingrese un correo electrónico válido.");
+                return View();
+            }
+
+            // Verificar si el correo existe en la base de datos
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == email);
+            if (customer == null)
+            {
+                ModelState.AddModelError("Email", "El correo ingresado no está registrado.");
+                return View();
+            }
+
+            // Generar un token de recuperación
+            string token = EncryptEmail(email); // Usa la función de encriptación
+
+            // Crear un enlace de restablecimiento de contraseña
+            string resetLink = Url.Action("ResetPassword", "Account", new { token }, Request.Scheme);
+
+            // Enviar correo con el enlace
+            string body = $"Hola,<br><br>Hemos recibido una solicitud para restablecer tu contraseña.<br>" +
+                          $"Haz clic en el siguiente enlace para crear una nueva contraseña:<br>" +
+                          $"<a href='{resetLink}'>Restablecer mi contraseña</a><br><br>Si no solicitaste este cambio, ignora este mensaje.";
+            await _emailService.SendEmailAsync(email, "Restablecer contraseña", body);
+
+            TempData["Message"] = "Se ha enviado un enlace de recuperación a tu correo.";
+            return RedirectToAction("ForgotPasswordConfirmation");
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPasswordConfirmation()
+        {
+            return View(); // Muestra un mensaje indicando que se envió el correo
+        }
+
+        [HttpGet]
+        public IActionResult ResetPassword(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                return BadRequest("El token no es válido.");
+            }
+
+            var email = DecryptEmail(token);
+            if (string.IsNullOrEmpty(email))
+            {
+                return BadRequest("El token ha expirado o no es válido.");
+            }
+
+            var model = new ResetPasswordViewModel
+            {
+                Token = token,
+                Email = email
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var email = DecryptEmail(model.Token);
+            if (string.IsNullOrEmpty(email))
+            {
+                return BadRequest("El token ha expirado o no es válido.");
+            }
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == email);
+            if (customer == null)
+            {
+                return NotFound("El usuario no existe.");
+            }
+
+            if (model.Password != model.ConfirmPassword)
+            {
+                ModelState.AddModelError("ConfirmPassword", "Las contraseñas no coinciden.");
+                return View(model);
+            }
+
+            // Actualizar la contraseña en la base de datos
+            customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.Password);
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "¡Tu contraseña se ha restablecido con éxito!";
+            return RedirectToAction("Login");
+        }
+
     }
 }
