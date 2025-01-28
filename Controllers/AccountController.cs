@@ -913,7 +913,7 @@ namespace CryptoApp.Controllers
             return View(model);
         }
 
-        [HttpPost]
+        [HttpPost]        
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -946,6 +946,80 @@ namespace CryptoApp.Controllers
             TempData["Message"] = "¡Tu contraseña se ha restablecido con éxito!";
             return RedirectToAction("Login");
         }
+
+
+        [HttpGet]
+        public IActionResult ChangePassword()
+        {
+            var model = new MultiTabViewModel
+            {
+                ChangePassword = new ChangePasswordViewModel()
+            };
+
+            return View("~/Views/Crypto/UserProfile.cshtml", model);
+        }
+
+        public IActionResult UserProfile()
+        {
+            var model = new MultiTabViewModel();
+            return View(model);
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(MultiTabViewModel model)
+        {
+            if (model.ChangePassword == null)
+            {
+                ModelState.AddModelError("", "Datos de cambio de contraseña inválidos.");
+                return View("~/Views/Crypto/UserProfile.cshtml", model);
+            }
+
+            // Obtener el ID del usuario desde la sesión
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
+            {
+                TempData["ErrorMessage"] = "No se pudo autenticar al usuario.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Buscar al usuario en la base de datos
+            var customer = await _context.Customers.FindAsync(customerId);
+            if (customer == null)
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Verificar la contraseña actual
+            if (!BCrypt.Net.BCrypt.Verify(model.ChangePassword.CurrentPassword, customer.PasswdLogin))
+            {
+                ModelState.AddModelError("ChangePassword.CurrentPassword", "La contraseña actual es incorrecta.");
+                return View("~/Views/Crypto/UserProfile.cshtml", model);
+            }
+
+            // Validar nueva contraseña
+            if (model.ChangePassword.NewPassword.Length < 8)
+            {
+                ModelState.AddModelError("ChangePassword.NewPassword", "La nueva contraseña debe tener al menos 8 caracteres.");
+                return View("~/Views/Crypto/UserProfile.cshtml", model);
+            }
+
+            if (model.ChangePassword.NewPassword != model.ChangePassword.ConfirmPassword)
+            {
+                ModelState.AddModelError("ChangePassword.ConfirmPassword", "Las contraseñas no coinciden.");
+                return View("~/Views/Crypto/UserProfile.cshtml", model);
+            }
+
+            // Actualizar la contraseña
+            customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.ChangePassword.NewPassword);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "¡Tu contraseña se ha actualizado con éxito!";
+            return RedirectToAction("UserProfile", "Crypto");
+        }
+
+
 
     }
 }

@@ -9,7 +9,7 @@ namespace CryptoApp.Models
         public string CurrentPassword { get; set; }
 
         [Required(ErrorMessage = "La nueva contraseña es obligatoria.")]
-        [StringLength(100, ErrorMessage = "La {0} debe tener al menos {2} caracteres.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "La nueva contraseña debe tener al menos 6 caracteres y un máximo de 100.", MinimumLength = 6)]
         [DataType(DataType.Password)]
         public string NewPassword { get; set; }
 
