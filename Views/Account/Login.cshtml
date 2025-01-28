@@ -80,42 +80,51 @@
         </form>
 
         <script>
-                    // Obtener el tiempo de desbloqueo del servidor
-                     const blockedUntil = "@TempData["BlockedUntil"]";
+            document.addEventListener("DOMContentLoaded", function () {
+                // Obtener datos de TempData
+                const blockedUntilRaw = "@(TempData["BlockedUntil"] ?? "")";
+                const isAccountBlockedRaw = "@(TempData["IsAccountBlocked"] ?? "false")";
 
-            console.log("Valor recibido en la vista (blockedUntil):", blockedUntil);
+                if (blockedUntilRaw) {
+                    const unlockTime = new Date(blockedUntilRaw);
+                    const blockedMessage = document.getElementById("blockedMessage");
 
-            if (blockedUntil) {
-                const blockedMessage = document.getElementById("blockedMessage");
-                const unlockTime = new Date(blockedUntil); // Convertir a objeto Date
+                    if (isNaN(unlockTime.getTime())) {
+                        blockedMessage.textContent = "⚠️ Error al calcular el tiempo restante.";
+                        return;
+                    }
 
-                if (isNaN(unlockTime.getTime())) {
-                    console.error("La fecha proporcionada no es válida:", blockedUntil);
-                    blockedMessage.textContent = "Error al calcular el tiempo restante.";
-                } else {
+                    // Convertir el estado de bloqueo en booleano
+                    const isAccountBlocked = isAccountBlockedRaw.trim().toLowerCase() === "true";
+
                     function updateCountdown() {
                         const now = new Date();
                         const remainingTime = unlockTime - now;
 
                         if (remainingTime <= 0) {
-                            blockedMessage.textContent = ""; // Limpiar mensaje si ya se desbloqueó
+                            blockedMessage.textContent = ""; // Limpiar mensaje si el tiempo ha expirado
                             return;
                         }
 
                         const minutes = Math.floor(remainingTime / 60000);
                         const seconds = Math.floor((remainingTime % 60000) / 1000);
 
-                        blockedMessage.textContent = `Cuenta bloqueada. Tiempo restante: ${minutes} minutos y ${seconds} segundos.`;
+                        blockedMessage.textContent = isAccountBlocked
+                            ? `🚫 Cuenta bloqueada. Inténtelo nuevamente en ${minutes} minutos y ${seconds} segundos.`
+                            : `⛔ Contraseña bloqueada. Tiempo restante: ${minutes} minutos y ${seconds} segundos.`;
 
                         setTimeout(updateCountdown, 1000); // Actualizar cada segundo
                     }
 
                     updateCountdown();
+                } else {
+                    console.log("✅ No hay bloqueo activo.");
                 }
-            } else {
-                console.error("blockedUntil no fue proporcionado o es nulo.");
-            }
+            });
+        </script>
 
+
+        <script>
             document.addEventListener("DOMContentLoaded", () => {
                 const form = document.querySelector("form");
                 const emailInput = document.querySelector("#email");
