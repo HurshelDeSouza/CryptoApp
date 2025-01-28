@@ -365,29 +365,27 @@ namespace CryptoApp.Controllers
             {
                 customer.FailedLoginAttempts = (customer.FailedLoginAttempts ?? 0) + 1;
 
-                if (customer.FailedLoginAttempts >= 4) // Bloqueo de contraseña después de 3 intentos fallidos
+               /* if (customer.FailedLoginAttempts >= 4) // Bloqueo de contraseña después de 3 intentos fallidos
                 {
                     customer.LockedUp = DateTime.UtcNow.AddMinutes(2); // Bloqueo por 1 minuto
                     TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
                     TempData["IsAccountBlocked"] = true; // Bloqueo de contraseña
-                    customer.FailedLoginAttempts ++; // Asegurarse de mantener este estado
                     await _context.SaveChangesAsync();
 
                     ModelState.AddModelError("", "⛔ Tu contraseña ha sido bloqueada por demasiados intentos fallidos. Inténtalo de nuevo en 1 minuto.");
                     return View(model);
                 }
-                else if (customer.FailedLoginAttempts >= 3) // Bloqueo de sesión después de 4 intentos fallidos
+                else*/
+                if (customer.FailedLoginAttempts >= 3) // Bloqueo de sesión después de 4 intentos fallidos
                 {
-                    customer.LockedUp = DateTime.UtcNow.AddMinutes(1); // Bloqueo por 2 minutos
+                    customer.LockedUp = DateTime.UtcNow.AddSeconds(30); // Bloqueo por 2 minutos
                     TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
                     TempData["IsAccountBlocked"] = false; // Bloqueo de sesión
-                    //customer.FailedLoginAttempts++;
-                    //await _context.SaveChangesAsync();
+                    await _context.SaveChangesAsync();
 
                     ModelState.AddModelError("", "🚫 Tu cuenta ha sido bloqueada por demasiados intentos fallidos. Inténtalo de nuevo en 2 minutos.");
                     return View(model);
                 }
-               // customer.FailedLoginAttempts++;
 
                 await _context.SaveChangesAsync();
                 ModelState.AddModelError("Password", "La contraseña es incorrecta.");
