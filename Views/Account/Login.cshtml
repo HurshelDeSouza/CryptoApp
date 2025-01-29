@@ -67,7 +67,13 @@
                     @if (ViewData.ModelState.ContainsKey("Password") && ViewData.ModelState["Password"].Errors.Count > 0)
                     {
                         @Html.Raw(ViewData.ModelState["Password"].Errors[0].ErrorMessage)
-                        <a href="#" class="forgot-password-link text-danger" onclick="openForgotPasswordModal()">Click aquí para recuperar su contraseña</a>
+                        
+                        <div>
+                            <a href="#" class="forgot-password-link text-danger" onclick="openForgotPasswordModal()">
+                                Click aquí para recuperar su contraseña
+                            </a>
+                        </div>
+
                     }
                 </span>
 
