@@ -63,7 +63,13 @@
             <div class="form-group">
                 <label for="password" class="form-label text-muted">Contraseña</label>
                 <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" required />
-                <span class="text-danger">@Html.ValidationMessageFor(model => model.Password)</span>
+                <span class="text-danger" id="password-error">
+                    @if (ViewData.ModelState.ContainsKey("Password") && ViewData.ModelState["Password"].Errors.Count > 0)
+                    {
+                        @Html.Raw(ViewData.ModelState["Password"].Errors[0].ErrorMessage)
+                        <a href="#" class="forgot-password-link text-danger" onclick="openForgotPasswordModal()">Click aquí para recuperar su contraseña</a>
+                    }
+                </span>
 
                 <!-- Contenedor para mostrar el tiempo restante -->
                 <div id="blockedMessage" class="text-danger" style="margin-top: 5px; font-size: 0.9em;"></div>
@@ -78,6 +84,53 @@
             <!-- Botón de inicio de sesión -->
             <button type="submit" class="btn btn-primary">Entrar</button>
         </form>
+
+        <!-- Modal para recuperación de contraseña -->
+        <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="forgotPasswordModalLabel">Recuperar Contraseña</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Email: <span id="user-email-placeholder">*****@@*****</span></p>
+                        <p>Para restablecer su contraseña, ingrese su dirección de correo electrónico y le enviaremos un enlace.</p>
+                        <form id="forgotPasswordForm" method="post" action="/Account/ForgotPassword">
+                            <div class="form-group">
+                                <label for="forgot-email">Correo electrónico:</label>
+                                <input type="email" class="form-control" id="forgot-email" name="email" placeholder="Ingrese su correo" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-3">Enviar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function obfuscateEmail(email) {
+                if (!email.includes("@@")) return "*****@@*****";
+                let parts = email.split("@@");
+                let localPart = parts[0].substring(0, 3) + "***";
+                let domainPart = parts[1].substring(0, 3) + "***";
+                return localPart + "@@" + domainPart;
+            }
+
+            function openForgotPasswordModal() {
+                var emailInput = document.getElementById("email").value.trim();
+                var emailPlaceholder = document.getElementById("user-email-placeholder");
+
+                if (emailInput !== "") {
+                    emailPlaceholder.textContent = obfuscateEmail(emailInput);
+                } else {
+                    emailPlaceholder.textContent = "*****@@*****";
+                }
+
+                var forgotPasswordModal = new bootstrap.Modal(document.getElementById("forgotPasswordModal"));
+                forgotPasswordModal.show();
+            }
+        </script>
 
         <script>
             document.addEventListener("DOMContentLoaded", function () {
@@ -151,11 +204,7 @@
             <br />
             <a href="/Account/Register" class="register-link">
                 Crear cuenta
-            </a>
-            <br />
-            <a href="/Account/ForgotPassword" class="forgot-password-link">
-                Olvidé mi contraseña
-            </a>
+            </a>            
         </div>
     </div>
 </div>

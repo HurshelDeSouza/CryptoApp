@@ -15,13 +15,15 @@ namespace CryptoApp.Controllers
         private readonly TemplateService _templateService;
         private readonly CryptoDbContext _context;
         private readonly IEmailService _emailService;
+        private readonly IMemoryCache _cache;
         private readonly string secretKey = "TuClaveSecretaMuySegura"; // Mueve esto a appsettings.json para mayor seguridad
 
-        public AccountController(CryptoDbContext context, IEmailService emailService, TemplateService templateService)
+        public AccountController(CryptoDbContext context, IEmailService emailService, TemplateService templateService, IMemoryCache cache)
         {
             _context = context;
             _emailService = emailService;
             _templateService = templateService;
+            _cache = cache;
         }
 
         // Mostrar el formulario de registro
@@ -365,17 +367,6 @@ namespace CryptoApp.Controllers
             {
                 customer.FailedLoginAttempts = (customer.FailedLoginAttempts ?? 0) + 1;
 
-               /* if (customer.FailedLoginAttempts >= 4) // Bloqueo de contraseña después de 3 intentos fallidos
-                {
-                    customer.LockedUp = DateTime.UtcNow.AddMinutes(2); // Bloqueo por 1 minuto
-                    TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                    TempData["IsAccountBlocked"] = true; // Bloqueo de contraseña
-                    await _context.SaveChangesAsync();
-
-                    ModelState.AddModelError("", "⛔ Tu contraseña ha sido bloqueada por demasiados intentos fallidos. Inténtalo de nuevo en 1 minuto.");
-                    return View(model);
-                }
-                else*/
                 if (customer.FailedLoginAttempts >= 3) // Bloqueo de sesión después de 4 intentos fallidos
                 {
                     customer.LockedUp = DateTime.UtcNow.AddSeconds(30); // Bloqueo por 2 minutos
@@ -846,6 +837,12 @@ namespace CryptoApp.Controllers
         }
 
         [HttpGet]
+        public IActionResult ForgotPasswordConfirmation()
+        {
+            return View(); // Muestra un mensaje indicando que se envió el correo
+        }
+
+        [HttpGet]
         public IActionResult ForgotPassword()
         {
             return View(); // Muestra un formulario para ingresar el correo
@@ -860,7 +857,6 @@ namespace CryptoApp.Controllers
                 return View();
             }
 
-            // Verificar si el correo existe en la base de datos
             var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Email == email);
             if (customer == null)
             {
@@ -868,27 +864,29 @@ namespace CryptoApp.Controllers
                 return View();
             }
 
-            // Generar un token de recuperación
-            string token = EncryptEmail(email); // Usa la función de encriptación
+            // 🔐 Generar un token seguro
+            string token = Guid.NewGuid().ToString();
 
-            // Crear un enlace de restablecimiento de contraseña
+            // 🕒 Guardar en caché usando el token como clave (NO el email)
+            _cache.Set($"PasswordReset_{token}", email, TimeSpan.FromMinutes(30));
+
+            // 🔗 Crear el enlace de restablecimiento
             string resetLink = Url.Action("ResetPassword", "Account", new { token }, Request.Scheme);
 
-            // Enviar correo con el enlace
+            // 📧 Enviar el correo
             string body = $"Hola,<br><br>Hemos recibido una solicitud para restablecer tu contraseña.<br>" +
                           $"Haz clic en el siguiente enlace para crear una nueva contraseña:<br>" +
-                          $"<a href='{resetLink}'>Restablecer mi contraseña</a><br><br>Si no solicitaste este cambio, ignora este mensaje.";
+                          $"<a href='{resetLink}'>Restablecer mi contraseña</a><br><br>Este enlace expirará en 30 minutos.";
+
             await _emailService.SendEmailAsync(email, "Restablecer contraseña", body);
 
             TempData["Message"] = "Se ha enviado un enlace de recuperación a tu correo.";
-            return RedirectToAction("ForgotPasswordConfirmation");
+            return RedirectToAction("Login");
         }
 
-        [HttpGet]
-        public IActionResult ForgotPasswordConfirmation()
-        {
-            return View(); // Muestra un mensaje indicando que se envió el correo
-        }
+
+
+
 
         [HttpGet]
         public IActionResult ResetPassword(string token)
@@ -898,8 +896,8 @@ namespace CryptoApp.Controllers
                 return BadRequest("El token no es válido.");
             }
 
-            var email = DecryptEmail(token);
-            if (string.IsNullOrEmpty(email))
+            // 🔍 Buscar email asociado al token en caché
+            if (!_cache.TryGetValue($"PasswordReset_{token}", out string? email) || string.IsNullOrEmpty(email))
             {
                 return BadRequest("El token ha expirado o no es válido.");
             }
@@ -913,7 +911,10 @@ namespace CryptoApp.Controllers
             return View(model);
         }
 
-        [HttpPost]        
+
+
+
+        [HttpPost]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -921,8 +922,8 @@ namespace CryptoApp.Controllers
                 return View(model);
             }
 
-            var email = DecryptEmail(model.Token);
-            if (string.IsNullOrEmpty(email))
+            // 🔍 Buscar el email en caché con el token recibido
+            if (!_cache.TryGetValue($"PasswordReset_{model.Token}", out string? email) || string.IsNullOrEmpty(email))
             {
                 return BadRequest("El token ha expirado o no es válido.");
             }
@@ -939,13 +940,19 @@ namespace CryptoApp.Controllers
                 return View(model);
             }
 
-            // Actualizar la contraseña en la base de datos
+            // 🔐 Actualizar la contraseña
             customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.Password);
             await _context.SaveChangesAsync();
+
+            // 🚨 Eliminar el token de caché para evitar reutilización
+            _cache.Remove($"PasswordReset_{model.Token}");
 
             TempData["Message"] = "¡Tu contraseña se ha restablecido con éxito!";
             return RedirectToAction("Login");
         }
+
+
+
 
 
         [HttpGet]
