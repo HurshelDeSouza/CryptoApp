@@ -880,12 +880,9 @@ namespace CryptoApp.Controllers
 
             await _emailService.SendEmailAsync(email, "Restablecer contraseña", body);
 
-            TempData["Message"] = "Se ha enviado un enlace de recuperación a tu correo.";
+            TempData["ResetMessage"] = "Se ha enviado un enlace de recuperación a tu correo.";
             return RedirectToAction("Login");
         }
-
-
-
 
 
         [HttpGet]
@@ -910,9 +907,6 @@ namespace CryptoApp.Controllers
 
             return View(model);
         }
-
-
-
 
         [HttpPost]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
@@ -947,8 +941,8 @@ namespace CryptoApp.Controllers
             // 🚨 Eliminar el token de caché para evitar reutilización
             _cache.Remove($"PasswordReset_{model.Token}");
 
-            TempData["Message"] = "¡Tu contraseña se ha restablecido con éxito!";
-            return RedirectToAction("Login");
+            TempData["Message"] = "¡Tu contraseña se ha restablecido con éxitohhhhhh!";
+            return RedirectToAction("Dashboard", "Crypto");
         }
 
 

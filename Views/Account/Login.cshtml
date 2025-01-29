@@ -46,6 +46,14 @@
             </div>
         }
 
+        @if (TempData["ResetMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["ResetMessage"]
+            </div>
+        }
+
+
 
         <form asp-action="Login" asp-controller="Account" method="post">
             <!-- Campo de correo electrónico -->
