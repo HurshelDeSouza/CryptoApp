@@ -6,6 +6,11 @@ using Pomelo.EntityFrameworkCore.MySql.Infrastructure; // Necesario para MySqlSe
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Cargar configuración desde appsettings.json
+builder.Services.Configure<AppSettings>(builder.Configuration);
+
+//var app = builder.Build();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews(); // Configuración básica para controladores y vistas
 builder.Services.AddScoped<TemplateService>();

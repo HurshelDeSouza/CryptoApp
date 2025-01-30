@@ -1,4 +1,24 @@
-﻿@model string
+﻿@{
+    ViewData["Title"] = "Gracias por elegirnos";
+}
+
+<div class="text-center">
+    <h2>Gracias por elegirnos!</h2>
+    <h4>GHR INVESTMENTS & TRADING</h4>
+    <p>Para continuar con el registro sigue las instrucciones que hemos enviado a</p>
+    <h5><strong>@ViewBag.Email</strong></h5>
+
+    <div class="alert alert-warning">
+        a través del correo <a href="mailto:@ViewBag.MailSoporte">@ViewBag.MailSoporte</a>
+        o por WhatsApp al <a href="https://wa.me/@ViewBag.TelSoporte" target="_blank">@ViewBag.TelSoporte</a>.
+    </div>
+
+    <button class="btn btn-primary" onclick="window.location.href='/Account/Login'">Entendido</button>
+</div>
+
+
+@*
+@model string
 
 <div class="container text-center">
     <!--<img src="/images/vcc-logo.png" alt="VCC Sistemas" style="max-width: 150px; margin-bottom: 20px;" />-->
@@ -18,3 +38,4 @@
         }
     </script>
 }
+*@

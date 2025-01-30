@@ -3,6 +3,7 @@ using CryptoApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using System;
 using System.Security.Cryptography;
 using System.Text;
@@ -16,15 +17,36 @@ namespace CryptoApp.Controllers
         private readonly CryptoDbContext _context;
         private readonly IEmailService _emailService;
         private readonly IMemoryCache _cache;
+        private readonly AppSettings _appSettings;
+
         private readonly string secretKey = "TuClaveSecretaMuySegura"; // Mueve esto a appsettings.json para mayor seguridad
 
-        public AccountController(CryptoDbContext context, IEmailService emailService, TemplateService templateService, IMemoryCache cache)
+        public AccountController(CryptoDbContext context, IEmailService emailService, TemplateService templateService, IMemoryCache cache, IOptions<AppSettings> appSettings)
         {
             _context = context;
             _emailService = emailService;
             _templateService = templateService;
             _cache = cache;
+            _appSettings = appSettings.Value;
         }
+
+        public IActionResult RegistrationConfirmation(string email)
+    {
+        if (string.IsNullOrEmpty(email))
+        {
+                email = TempData["CustomerEmail"]?.ToString();
+                if (string.IsNullOrEmpty(email))
+                {
+                    return RedirectToAction("Register");
+                }
+            }
+
+        ViewBag.Email = email;
+        ViewBag.MailSoporte = _appSettings.MailSoporte;
+        ViewBag.TelSoporte = _appSettings.TelSoporte;
+
+        return View();
+    }
 
         // Mostrar el formulario de registro
         [HttpGet]
@@ -80,7 +102,7 @@ namespace CryptoApp.Controllers
         }
 
         // Mostrar la confirmación del registro
-        [HttpGet]
+       /* [HttpGet]
         public IActionResult RegistrationConfirmation()
         {
             if (TempData["CustomerEmail"] == null)
@@ -90,7 +112,7 @@ namespace CryptoApp.Controllers
 
             ViewBag.Email = TempData["CustomerEmail"]?.ToString();
             return View();
-        }
+        }*/
 
         // Manejar la verificación del correo
         public async Task<IActionResult> VerifyEmail(string token)
@@ -283,7 +305,7 @@ namespace CryptoApp.Controllers
             return View();
         }
 
-        public IActionResult RegistrationConfirmation(string email)
+       /* public IActionResult RegistrationConfirmation(string email)
         {
             if (string.IsNullOrEmpty(email))
             {
@@ -291,7 +313,7 @@ namespace CryptoApp.Controllers
             }
 
             return View(email); // Pasar el correo a la vista como modelo
-        }
+        }*/
 
         [HttpGet]
         public IActionResult Login()
