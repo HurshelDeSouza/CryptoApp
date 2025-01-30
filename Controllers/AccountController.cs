@@ -31,9 +31,9 @@ namespace CryptoApp.Controllers
         }
 
         public IActionResult RegistrationConfirmation(string email)
-    {
-        if (string.IsNullOrEmpty(email))
         {
+            if (string.IsNullOrEmpty(email))
+            {
                 email = TempData["CustomerEmail"]?.ToString();
                 if (string.IsNullOrEmpty(email))
                 {
@@ -41,12 +41,12 @@ namespace CryptoApp.Controllers
                 }
             }
 
-        ViewBag.Email = email;
-        ViewBag.MailSoporte = _appSettings.MailSoporte;
-        ViewBag.TelSoporte = _appSettings.TelSoporte;
+            ViewBag.Email = email;
+            ViewBag.MailSoporte = _appSettings.MailSoporte;
+            ViewBag.TelSoporte = _appSettings.TelSoporte;
 
-        return View();
-    }
+            return View();
+        }
 
         // Mostrar el formulario de registro
         [HttpGet]
@@ -102,17 +102,17 @@ namespace CryptoApp.Controllers
         }
 
         // Mostrar la confirmación del registro
-       /* [HttpGet]
-        public IActionResult RegistrationConfirmation()
-        {
-            if (TempData["CustomerEmail"] == null)
-            {
-                return RedirectToAction("Register");
-            }
+        /* [HttpGet]
+         public IActionResult RegistrationConfirmation()
+         {
+             if (TempData["CustomerEmail"] == null)
+             {
+                 return RedirectToAction("Register");
+             }
 
-            ViewBag.Email = TempData["CustomerEmail"]?.ToString();
-            return View();
-        }*/
+             ViewBag.Email = TempData["CustomerEmail"]?.ToString();
+             return View();
+         }*/
 
         // Manejar la verificación del correo
         public async Task<IActionResult> VerifyEmail(string token)
@@ -305,15 +305,15 @@ namespace CryptoApp.Controllers
             return View();
         }
 
-       /* public IActionResult RegistrationConfirmation(string email)
-        {
-            if (string.IsNullOrEmpty(email))
-            {
-                return RedirectToAction("Error"); // Redirigir a una página de error si el email es nulo o vacío
-            }
+        /* public IActionResult RegistrationConfirmation(string email)
+         {
+             if (string.IsNullOrEmpty(email))
+             {
+                 return RedirectToAction("Error"); // Redirigir a una página de error si el email es nulo o vacío
+             }
 
-            return View(email); // Pasar el correo a la vista como modelo
-        }*/
+             return View(email); // Pasar el correo a la vista como modelo
+         }*/
 
         [HttpGet]
         public IActionResult Login()
@@ -326,7 +326,7 @@ namespace CryptoApp.Controllers
         {
             // Validación del Modelo
             if (!ModelState.IsValid)
-            { 
+            {
                 return View(model); // Retorna con errores de validación
             }
 
@@ -364,7 +364,7 @@ namespace CryptoApp.Controllers
                 string encryptedCustomerId = EncryptEmail(customer.IdCustomer.ToString());
                 return RedirectToAction("SecurityQuestions", "Account", new { token = encryptedCustomerId });
             }
-                      
+
 
             // Manejo de intentos fallidos
             if (!BCrypt.Net.BCrypt.Verify(model.Password, customer.PasswdLogin))
@@ -395,8 +395,8 @@ namespace CryptoApp.Controllers
             HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
             HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
 
-            return RedirectToAction("Dashboard", "Crypto");            
-           
+            return RedirectToAction("Dashboard", "Crypto");
+
         }
 
         // Acción para reenviar el correo de confirmación
@@ -962,54 +962,71 @@ namespace CryptoApp.Controllers
         {
             if (model.ChangePassword == null)
             {
-                ModelState.AddModelError("", "Datos de cambio de contraseña inválidos.");
-                return View("~/Views/Crypto/UserProfile.cshtml", model);
+                // ModelState.AddModelError("", "Datos de cambio de contraseña inválidos.");
+                //return View("~/Views/Crypto/UserProfile.cshtml", model);
+                return Json(new { success = false, message = "Datos de cambio de contraseña inválidos." });
             }
 
             // Obtener el ID del usuario desde la sesión
             var userId = HttpContext.Session.GetString("UserId");
             if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
             {
-                TempData["ErrorMessage"] = "No se pudo autenticar al usuario.";
-                return RedirectToAction("Login", "Account");
+                //TempData["ErrorMessage"] = "No se pudo autenticar al usuario.";
+                // return RedirectToAction("Login", "Account");
+                return Json(new { success = false, message = "No se pudo autenticar al usuario." });
             }
 
             // Buscar al usuario en la base de datos
             var customer = await _context.Customers.FindAsync(customerId);
             if (customer == null)
             {
-                TempData["ErrorMessage"] = "Usuario no encontrado.";
-                return RedirectToAction("Login", "Account");
+                //TempData["ErrorMessage"] = "Usuario no encontrado.";
+                //return RedirectToAction("Login", "Account");
+                return Json(new { success = false, message = "Usuario no encontrado." });
             }
 
             // Verificar la contraseña actual
             if (!BCrypt.Net.BCrypt.Verify(model.ChangePassword.CurrentPassword, customer.PasswdLogin))
             {
-                ModelState.AddModelError("ChangePassword.CurrentPassword", "La contraseña actual es incorrecta.");
-                return View("~/Views/Crypto/UserProfile.cshtml", model);
+                // ModelState.AddModelError("ChangePassword.CurrentPassword", "La contraseña actual es incorrecta.");
+                // return View("~/Views/Crypto/UserProfile.cshtml", model);
+                return Json(new { success = false, message = "La contraseña actual es incorrecta." });
+            }
+
+            // 🚨 Evitar que la nueva contraseña sea la misma que la actual
+            if (BCrypt.Net.BCrypt.Verify(model.ChangePassword.NewPassword, customer.PasswdLogin))
+            {
+                //ModelState.AddModelError("ChangePassword.NewPassword", "No puedes usar la misma contraseña actual.");
+                // return View("~/Views/Crypto/UserProfile.cshtml", model);
+                return Json(new { success = false, message = "No puedes usar la misma contraseña actual." });
             }
 
             // Validar nueva contraseña
             if (model.ChangePassword.NewPassword.Length < 8)
             {
-                ModelState.AddModelError("ChangePassword.NewPassword", "La nueva contraseña debe tener al menos 8 caracteres.");
-                return View("~/Views/Crypto/UserProfile.cshtml", model);
+                //ModelState.AddModelError("ChangePassword.NewPassword", "La nueva contraseña debe tener al menos 8 caracteres.");
+                // return View("~/Views/Crypto/UserProfile.cshtml", model);
+                return Json(new { success = false, message = "La nueva contraseña debe tener al menos 8 caracteres." });
             }
 
             if (model.ChangePassword.NewPassword != model.ChangePassword.ConfirmPassword)
             {
-                ModelState.AddModelError("ChangePassword.ConfirmPassword", "Las contraseñas no coinciden.");
-                return View("~/Views/Crypto/UserProfile.cshtml", model);
+                // ModelState.AddModelError("ChangePassword.ConfirmPassword", "Las contraseñas no coinciden.");
+                //  return View("~/Views/Crypto/UserProfile.cshtml", model);
+                return Json(new { success = false, message = "Las contraseñas no coinciden." });
             }
-
             // Actualizar la contraseña
             customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.ChangePassword.NewPassword);
             await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = "¡Tu contraseña se ha actualizado con éxito!";
-            return RedirectToAction("UserProfile", "Crypto");
+            return Json(new { success = true, message = "¡Tu contraseña se ha actualizado con éxito!" });
         }
 
 
+
+        //TempData["SuccessMessage"] = "¡Tu contraseña se ha actualizado con éxito!";
+        // return RedirectToAction("UserProfile", "Crypto");
     }
+
+
+
 }

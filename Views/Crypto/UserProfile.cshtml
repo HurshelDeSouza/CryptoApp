@@ -48,12 +48,12 @@
                     </div>
                 }
 
-                <form asp-action="ChangePassword" asp-controller="Account" method="post">
+                <form id="changePasswordForm" asp-action="ChangePassword" asp-controller="Account" method="post">
                     <!-- Contraseña Actual -->
                     <div class="mb-3 position-relative">
                         <label for="current-password" class="form-label">Contraseña Actual</label>
                         <div class="input-group">
-                            <input asp-for="ChangePassword.CurrentPassword" class="form-control" id="current-password" required type="password" />
+                            <input id="current-password"  asp-for="ChangePassword.CurrentPassword" class="form-control" required type="password" />
                             <button type="button" class="btn btn-outline-secondary toggle-password" data-target="current-password">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -65,7 +65,7 @@
                     <div class="mb-3">
                         <label for="password" class="form-label">Nueva Contraseña</label>
                         <div class="input-group">
-                            <input asp-for="ChangePassword.NewPassword" class="form-control" id="password" required />
+                            <input id="password" asp-for="ChangePassword.NewPassword" class="form-control"  required />
                             <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -91,7 +91,7 @@
                     <div class="mb-3 position-relative">
                         <label for="confirm-password" class="form-label">Confirmar Contraseña</label>
                         <div class="input-group">
-                            <input asp-for="ChangePassword.ConfirmPassword" class="form-control" id="confirm-password" required type="password" />
+                            <input id="confirm-password" asp-for="ChangePassword.ConfirmPassword" class="form-control"  required type="password" />
                             <button type="button" class="btn btn-outline-secondary toggle-password" data-target="confirm-password">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -109,9 +109,64 @@
                     <button type="submit" class="btn btn-primary" id="update-password-btn" disabled>Actualizar Contraseña</button>
 
                 </form>
+
             </div>
 
+            <!-- Modal de Error -->
+            <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="errorModalLabel">Error</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-danger" id="errorModalMessage">
+                            <!-- Aquí se inyectará el mensaje de error -->
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                document.getElementById("changePasswordForm").addEventListener("submit", function (event) {
+                    event.preventDefault(); // ❌ Evita que la página se recargue
+
+                    let currentPassword = document.getElementById("current-password").value;
+                    let newPassword = document.getElementById("password").value;
+                    let confirmPassword = document.getElementById("confirm-password").value;
+
+                                    let formData = new FormData();
+                formData.append("ChangePassword.CurrentPassword", currentPassword);
+                formData.append("ChangePassword.NewPassword", newPassword);
+                formData.append("ChangePassword.ConfirmPassword", confirmPassword);
+
+                fetch("/Account/ChangePassword", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.success) {
+                            // 🚨 Mostrar el modal con el mensaje de error
+                            document.getElementById("errorModalMessage").textContent = data.message;
+                            let errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+                            errorModal.show();
+                        } else {
+                            // ✅ Contraseña cambiada correctamente, limpiar formulario
+                            alert("¡Contraseña cambiada con éxito!");
+                            document.getElementById("changePasswordForm").reset();
+                        }
+                    })
+                    .catch(error => console.error("Error en la solicitud:", error));
+                });
+            </script>
+
+
             @section Scripts {
+
                 <script>
                     // Validar la complejidad de la contraseña
                     function validatePasswordStrength() {
