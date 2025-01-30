@@ -854,7 +854,7 @@ namespace CryptoApp.Controllers
 
             await _emailService.SendEmailAsync(model.Email, "Restablecer contraseña", body);
 
-            return Json(new { success = true, message = "Se ha enviado un enlace de recuperación a tu correo." });
+            return Json(new { success = true, message = "Le llegará un mensaje a su correo con el link de recuperación de contraseña." });
         }
 
 
