@@ -998,7 +998,7 @@ namespace CryptoApp.Controllers
             {
                 //ModelState.AddModelError("ChangePassword.NewPassword", "No puedes usar la misma contraseña actual.");
                 // return View("~/Views/Crypto/UserProfile.cshtml", model);
-                return Json(new { success = false, message = "No puedes usar la misma contraseña actual." });
+                return Json(new { success = false, message = "Debes utilizar una contraseña diferente a la actual." });
             }
 
             // Validar nueva contraseña
