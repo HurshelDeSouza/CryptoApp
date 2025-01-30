@@ -879,7 +879,6 @@ namespace CryptoApp.Controllers
             return Json(new { success = true, message = "Le llegará un mensaje a su correo con el link de recuperación de contraseña." });
         }
 
-
         [HttpGet]
         public IActionResult ResetPassword(string token)
         {
@@ -902,9 +901,6 @@ namespace CryptoApp.Controllers
 
             return View(model);
         }
-
-
-
 
         [HttpPost]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
@@ -942,10 +938,6 @@ namespace CryptoApp.Controllers
             TempData["Message"] = "¡Tu contraseña se ha restablecido con éxito!";
             return RedirectToAction("Login");
         }
-
-
-
-
 
         [HttpGet]
         public IActionResult ChangePassword()
@@ -1017,7 +1009,6 @@ namespace CryptoApp.Controllers
             TempData["SuccessMessage"] = "¡Tu contraseña se ha actualizado con éxito!";
             return RedirectToAction("UserProfile", "Crypto");
         }
-
 
 
     }
