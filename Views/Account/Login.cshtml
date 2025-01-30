@@ -46,13 +46,19 @@
             </div>
         }
 
-        @if (TempData["ResetMessage"] != null)
+        @*@if (TempData["ResetMessage"] != null)
         {
             <div class="alert alert-success">
                 @TempData["ResetMessage"]
             </div>
         }
 
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Message"]
+            </div>
+        }*@
 
 
         <form asp-action="Login" asp-controller="Account" method="post">
@@ -110,17 +116,74 @@
                     <div class="modal-body">
                         <p>Email: <span id="user-email-placeholder">*****@@*****</span></p>
                         <p>Para restablecer su contraseña, ingrese su dirección de correo electrónico y le enviaremos un enlace.</p>
-                        <form id="forgotPasswordForm" method="post" action="/Account/ForgotPassword">
+                        <form id="forgotPasswordForm">
                             <div class="form-group">
                                 <label for="forgot-email">Correo electrónico:</label>
                                 <input type="email" class="form-control" id="forgot-email" name="email" placeholder="Ingrese su correo" required>
+                                <span id="forgot-password-error" class="text-danger"></span> <!-- Aquí aparecerá el error -->
                             </div>
-                            <button type="submit" class="btn btn-primary mt-3">Enviar</button>
+                            <button type="submit" id="forgotPasswordBtn" class="btn btn-primary mt-3">Enviar</button>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
+
+        @if (TempData["ForgotPasswordError"] != null)
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    document.getElementById("forgot-email").value = "@TempData["ForgotPasswordEmail"]";
+                    document.getElementById("forgot-password-error").textContent = "@TempData["ForgotPasswordError"]";
+
+                    var forgotPasswordModal = new bootstrap.Modal(document.getElementById("forgotPasswordModal"));
+                    forgotPasswordModal.show();
+                });
+            </script>
+        }
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                let forgotPasswordBtn = document.getElementById("forgotPasswordBtn")
+                forgotPasswordBtn.addEventListener("click", function (event) {
+                    event.preventDefault(); // Evita la recarga de la página
+
+                    let emailInput = document.getElementById("forgot-email");
+                    let errorSpan = document.getElementById("forgot-password-error");
+                    let email = emailInput.value.trim();
+
+                    errorSpan.textContent = ""; // Limpia mensajes previos
+                    emailInput.setAttribute("disabled", true)
+                    forgotPasswordBtn.setAttribute("disabled", true)
+
+                    // Petición AJAX al controlador
+                    fetch("/Account/ForgotPassword", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: email })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.success) {
+                            errorSpan.textContent = data.message; // Muestra el mensaje de error en el modal
+                        } else {
+                            errorSpan.textContent = ""; // Limpia errores previos
+                            alert(data.message); // Opcional: Mostrar alerta de éxito
+                        }
+                        
+                    })
+                    .catch(error => {
+                        console.error("Error en la solicitud:", error)
+                      
+                    })
+                    .finally( () => {
+                        emailInput.removeAttribute("disabled")
+                        forgotPasswordBtn.removeAttribute("disabled")
+                    })
+                });
+            });
+        </script>
+
 
         <script>
             function obfuscateEmail(email) {
