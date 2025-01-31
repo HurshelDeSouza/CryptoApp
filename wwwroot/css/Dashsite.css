@@ -6,7 +6,7 @@ body {
 
 /* Ajuste para evitar solapamiento con el sidebar */
 .navbar {
-    background-color: darkslategray;
+    background-color: #1e2125;
     color: white !important;
     margin-left: 260px; /* Añade margen igual al ancho del sidebar */
     transition: margin-left 0.3s ease; /* Suaviza la transición si el sidebar colapsa */
@@ -181,4 +181,14 @@ footer {
     position: relative;
     bottom: 0;
     width: 100%;
+}
+
+#privacy-page {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    min-height: calc(100vh - 120px); /* Asegura espacio para el footer */
 }
