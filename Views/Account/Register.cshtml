@@ -157,7 +157,7 @@
 
                             // Extraer el código ISO del país
                             const countryCode = locationData.countryCode || "MX"; // Predeterminar a México si no se encuentra el código
-                            phoneInput.setCountry(countryCode.toLowerCase());
+                            //phoneInput.setCountry(countryCode.toLowerCase());
                         } catch (error) {
                             console.error("Error al obtener la ubicación:", error);
                             phoneInput.setCountry("mx"); // Predeterminar a México en caso de error
