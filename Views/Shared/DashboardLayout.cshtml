@@ -56,13 +56,18 @@
 </head>
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="@Url.Action("Dashboard", "Crypto")">GHR INVESTMENTS & TRADING</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <!-- Botón hamburguesa -->
+            <button class="navbar-toggler" type="button" id="menuToggle">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
+
+            <!-- Título del Navbar -->
+            <a class="navbar-brand" href="#">GHR INVESTMENTS & TRADING</a>
+
+            <!-- Menú colapsable -->
+            <div class="collapse navbar-collapse" id="navbarMenu">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <!-- Cambiar el enlace de "Perfil" para que active el modal -->
@@ -70,9 +75,9 @@
                             <i class="bi bi-person-circle"></i> Perfil
                         </a>
                     </li>
-                <!-- <li class="nav-item">
-                        <a class="nav-link" href="/Crypto/Settings"><i class="bi bi-gear"></i> Configuración</a>
-                    </li> -->
+                    <!-- <li class="nav-item">
+                            <a class="nav-link" href="/Crypto/Settings"><i class="bi bi-gear"></i> Configuración</a>
+                        </li> -->
                     <li class="nav-item">
                         <a class="nav-link" href="@Url.Action("Logout", "Account")"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
                     </li>
@@ -80,6 +85,7 @@
             </div>
         </div>
     </nav>
+
 
     <!-- Sidebar -->
     <div class="sidebar">
@@ -205,6 +211,16 @@
         });
     </script>
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuToggle = document.getElementById("menuToggle");
+            const navbarMenu = document.getElementById("navbarMenu");
+
+            menuToggle.addEventListener("click", function () {
+                navbarMenu.classList.toggle("show"); // Alternar visibilidad del menú
+            });
+        });
+    </script>
 
     <!--<script>
                             document.addEventListener("DOMContentLoaded", () => {
