@@ -14,7 +14,7 @@
             <br />
             <h1>Crear una cuenta</h1>
         </div>
-        <form asp-action="Register" method="post">
+        <form id="registerForm" asp-action="Register" method="post">
             <!-- Campo de correo electrónico -->
             <div class="form-group">
                 <label for="email" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Correo electrónico</label>
@@ -24,6 +24,7 @@
                 </span>
             </div>
 
+           
             <!-- Campo de nombre -->
             <div class="form-group">
                 <label for="nombre" class="form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Nombre</label>
@@ -51,21 +52,18 @@
                 </span>
             </div>
 
-            <!-- Campo de teléfono -->
-            <div class="form-group">
-                <label for="phone" class="field-label form-label text-muted" style="position: relative; top: 0; left: 0; transform: translateX(5px);">Teléfono</label>
+            <div class="form-group phone-container">
+                <label for="phone" class="field-label form-label text-muted">Teléfono</label>
                 <input type="tel" id="phone"
                        asp-for="Phone"
                        class="form-control"
                        placeholder="Teléfono"
                        required
                        pattern="^\d{8,15}$"
-                       title="Ingresa un número de teléfono válido de 8 a 15 dígitos." />
-                <span class="text-danger">
-                    <br />
-                    @Html.ValidationMessageFor(model => model.Phone)
-                </span>
+                       title="Ingresa un número de teléfono válido." />
+                <span id="phone-error" class="phone-error" style="display: none;">Ingrese un número de teléfono válido.</span>
             </div>
+
 
             <!-- Checkbox para recibir notificaciones -->
             <div class="form-group">
@@ -73,17 +71,41 @@
                 <label for="AcceptPromoEmail">Recibir notificaciones y promociones</label>
             </div>
 
+            <!-- Contenedor del Reloj de Carga en el Centro -->
+            <div id="loadingOverlay">
+                <div class="loadingContainer">
+                    <div class="clock-loader"></div>
+                    <p>Creando tu cuenta, por favor espere...</p>
+                </div>
+            </div>
+
             <!-- Botón de registro -->
-            <button type="submit" class="btn btn-primary">Crear Mi Cuenta</button>
+            <button type="submit" class="btn btn-primary" id="registerButton">Crear Mi Cuenta</button>
+
+
         </form>
     </div>
 </div>
+
+
+<script>
+    document.getElementById("registerForm").addEventListener("submit", function () {
+        // Mostrar el overlay con el reloj de carga
+        document.getElementById("loadingOverlay").style.display = "flex";
+
+        // Deshabilitar el botón para evitar envíos múltiples
+        document.getElementById("registerButton").disabled = true;
+    });
+</script>
+
+
+
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"></script>
 
-<script>
+@*<script>
     document.addEventListener("DOMContentLoaded", () => {
         const form = document.querySelector("form");
         const emailInput = document.querySelector("#email");
@@ -105,7 +127,7 @@
             emailError.textContent = ""; // Limpia el mensaje de error al modificar el campo
         });
     });
-</script>
+</script>*@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -158,11 +180,125 @@
 </script>
 
 <script>
-    document.querySelector("form").addEventListener("submit", function (e) {
-        const phoneInput = window.intlTelInputGlobals.getInstance(document.querySelector("#phone"));
+      @* document.addEventListener("DOMContentLoaded", function () {
+        const phoneInputField = document.querySelector("#phone");
+        const phoneInput = window.intlTelInputGlobals.getInstance(phoneInputField);
+        const phoneError = document.getElementById("phone-error");
+
+        document.querySelector("form").addEventListener("submit", function (e) {
+            if (!phoneInput.isValidNumber()) {
+                e.preventDefault();
+                phoneError.style.display = "block"; // Mostrar error
+                phoneInputField.classList.add("is-invalid");
+            } else {
+                phoneError.style.display = "none"; // Ocultar error si el número es válido
+                phoneInputField.classList.remove("is-invalid");
+            }
+        });
+
+        // Ocultar mensaje de error cuando el usuario empieza a escribir
+        phoneInputField.addEventListener("input", function () {
+            phoneError.style.display = "none";
+            phoneInputField.classList.remove("is-invalid");
+        });
+    });*@
+
+    
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+        let hasErrors = false;
+
+        // 📌 Validación del teléfono
+        const phoneInputField = document.querySelector("#phone");
+        const phoneInput = window.intlTelInputGlobals.getInstance(phoneInputField);
+        const phoneError = document.getElementById("phone-error");
+
         if (!phoneInput.isValidNumber()) {
-            e.preventDefault();
-            alert("Por favor, ingresa un número de teléfono válido.");
+            phoneError.style.display = "block"; // Muestra el mensaje de error
+            phoneInputField.classList.add("is-invalid"); // Resalta el campo en rojo
+            hasErrors = true;
+        } else {
+            phoneError.style.display = "none"; // Oculta el mensaje de error
+            phoneInputField.classList.remove("is-invalid");
         }
+
+        // 📌 Validación del correo electrónico
+        const emailInput = document.querySelector("#email");
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        const emailError = emailInput.nextElementSibling; // Busca el <span> con error
+
+        if (!emailRegex.test(emailInput.value)) {
+            emailError.textContent = "Por favor, ingresa un correo válido.";
+            emailError.style.display = "block";
+            hasErrors = true;
+        } else {
+            emailError.textContent = "";
+            emailError.style.display = "none";
+        }
+
+        // 📌 Si hay errores, cancelar el envío y ocultar el círculo de carga
+        if (hasErrors) {
+            e.preventDefault(); // ❌ Evita el envío del formulario
+            document.getElementById("loadingOverlay").style.display = "none"; // Oculta el círculo de carga
+            return;
+        }
+
+        // ✅ Si no hay errores, mostramos el círculo de carga y deshabilitamos el botón
+        document.getElementById("loadingOverlay").style.display = "flex";
+        document.getElementById("registerButton").disabled = true;
+    });
+
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("registerForm");
+        const phoneInputField = document.querySelector("#phone");
+        const phoneInput = window.intlTelInputGlobals.getInstance(phoneInputField);
+        const phoneError = document.getElementById("phone-error");
+        const emailInput = document.querySelector("#email");
+        const emailError = emailInput.nextElementSibling; 
+        const submitButton = document.getElementById("registerButton");
+
+        function validateForm() {
+            let isValid = true;
+
+            // 📌 Validación del teléfono
+            if (!phoneInput.isValidNumber()) {
+                phoneError.style.display = "block"; // Mostrar error
+                phoneInputField.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                phoneError.style.display = "none"; // Ocultar error
+                phoneInputField.classList.remove("is-invalid");
+            }
+
+            // 📌 Validación del correo electrónico
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailRegex.test(emailInput.value)) {
+                emailError.textContent = "Por favor, ingresa un correo válido.";
+                emailError.style.display = "block";
+                isValid = false;
+            } else {
+                emailError.textContent = "";
+                emailError.style.display = "none";
+            }
+
+            // ✅ Si no hay errores, habilita el botón
+            submitButton.disabled = !isValid;
+        }
+
+        // 📌 Validar en tiempo real cuando el usuario escriba
+        phoneInputField.addEventListener("input", validateForm);
+        emailInput.addEventListener("input", validateForm);
+
+        // 📌 Validar el formulario antes de enviarlo
+        form.addEventListener("submit", function (e) {
+            validateForm(); // Verifica los campos
+
+            if (submitButton.disabled) {
+                e.preventDefault(); // ❌ Evita el envío si hay errores
+                document.getElementById("loadingOverlay").style.display = "none"; // Oculta la animación
+            } else {
+                document.getElementById("loadingOverlay").style.display = "flex"; // ✅ Muestra la animación
+            }
+        });
     });
 </script>
