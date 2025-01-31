@@ -61,7 +61,7 @@
         }*@
 
 
-        <form asp-action="Login" asp-controller="Account" method="post">
+        <form id="registerForm" asp-action="Login" asp-controller="Account" method="post">
             <!-- Campo de correo electrónico -->
             <div class="form-group">
                 <div class="form-group">
@@ -76,12 +76,12 @@
             <!-- Campo de contraseña -->
             <div class="form-group">
                 <label for="password" class="form-label text-muted">Contraseña</label>
-                <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" required />
+                <input asp-for="Password" id="password" class="form-control" type="password" placeholder="Contraseña" required />
                 <span class="text-danger" id="password-error">
                     @if (ViewData.ModelState.ContainsKey("Password") && ViewData.ModelState["Password"].Errors.Count > 0)
                     {
                         @Html.Raw(ViewData.ModelState["Password"].Errors[0].ErrorMessage)
-                        
+
                         <div>
                             <a href="#" class="forgot-password-link text-danger" onclick="openForgotPasswordModal()">
                                 Click aquí para recuperar su contraseña
@@ -101,8 +101,16 @@
                 <label for="remember">No cerrar la sesión</label>
             </div>
 
+            <!-- Contenedor del Reloj de Carga en el Centro -->
+            <div id="loadingOverlay">
+                <div class="loadingContainer">
+                    <div class="clock-loader"></div>
+                    <p>Verificando, por favor espere...</p>
+                </div>
+            </div>
+
             <!-- Botón de inicio de sesión -->
-            <button type="submit" class="btn btn-primary">Entrar</button>
+            <button type="submit" class="btn btn-primary" id="registerButton">Iniciar Sesión</button>
         </form>
 
         <!-- Modal para recuperación de contraseña -->
@@ -122,12 +130,78 @@
                                 <input type="email" class="form-control" id="forgot-email" name="email" placeholder="Ingrese su correo" required>
                                 <span id="forgot-password-error" class="text-danger"></span> <!-- Aquí aparecerá el error -->
                             </div>
+                            <div id="forgotLoadingOverlay" style="display: none; text-align: center; margin-top: 15px;">
+                                <div class="clock-loader"></div>
+                                <p>Enviando, por favor espere...</p>
+                            </div>
                             <button type="submit" id="forgotPasswordBtn" class="btn btn-primary mt-3">Enviar</button>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
+
+        <script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("forgotPasswordForm").addEventListener("submit", function (event) {
+        event.preventDefault(); // Evitar el envío automático
+
+        let emailInput = document.getElementById("forgot-email");
+        let errorSpan = document.getElementById("forgot-password-error");
+        let forgotLoadingOverlay = document.getElementById("forgotLoadingOverlay");
+        let forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+
+        let email = emailInput.value.trim();
+        errorSpan.textContent = "";
+
+        // Validar el email antes de enviar la solicitud
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailRegex.test(email)) {
+            errorSpan.textContent = "Por favor, ingrese un correo electrónico válido.";
+            return;
+        }
+
+        // Mostrar el círculo de carga y deshabilitar el botón
+        forgotLoadingOverlay.style.display = "block";
+        forgotPasswordBtn.disabled = true;
+
+        fetch("/Account/ForgotPassword", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                errorSpan.textContent = data.message;
+                forgotLoadingOverlay.style.display = "none"; // Ocultar el círculo si hay error
+                forgotPasswordBtn.disabled = false; // Habilitar el botón nuevamente
+            } else {
+                // Cerrar modal de recuperación de contraseña
+                let forgotPasswordModal = bootstrap.Modal.getInstance(document.getElementById("forgotPasswordModal"));
+                forgotPasswordModal.hide();
+
+                // Mostrar el modal de confirmación
+                let confirmationModal = new bootstrap.Modal(document.getElementById("confirmationModal"));
+                confirmationModal.show();
+
+                // Redirigir cuando se haga clic en OK
+                document.getElementById("confirmOkButton").addEventListener("click", function () {
+                    confirmationModal.hide();
+                    window.location.href = "/Account/Login";
+                });
+            }
+        })
+        .catch(error => {
+            console.error("Error en la solicitud:", error);
+            errorSpan.textContent = "Error al enviar la solicitud. Inténtelo de nuevo.";
+            forgotLoadingOverlay.style.display = "none"; // Ocultar el círculo si hay error
+            forgotPasswordBtn.disabled = false; // Habilitar el botón nuevamente
+        });
+    });
+});
+</script>
+
 
         <!-- Modal de Confirmación -->
         <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
@@ -160,6 +234,58 @@
                 });
             </script>
         }
+
+        <script>
+            document.getElementById("registerForm").addEventListener("submit", function () {
+                // Mostrar el overlay con el reloj de carga
+                document.getElementById("loadingOverlay").style.display = "flex";
+
+                // Deshabilitar el botón para evitar envíos múltiples
+                document.getElementById("registerButton").disabled = true;
+            });
+        </script>
+
+        <script>
+            document.getElementById("loginForm").addEventListener("submit", function (e) {
+                let hasErrors = false;
+
+                // Validar Email
+                const emailInput = document.getElementById("email");
+                const emailError = document.getElementById("email-error");
+                const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+                if (!emailRegex.test(emailInput.value)) {
+                    e.preventDefault();
+                    emailError.textContent = "Por favor, ingresa un correo válido.";
+                    hasErrors = true;
+                } else {
+                    emailError.textContent = "";
+                }
+
+                // Validar Contraseña
+                const passwordInput = document.getElementById("password");
+                const passwordError = document.getElementById("password-error");
+
+                if (passwordInput.value.trim() === "") {
+                    e.preventDefault();
+                    passwordError.textContent = "Por favor, ingresa tu contraseña.";
+                    hasErrors = true;
+                } else {
+                    passwordError.textContent = "";
+                }
+
+                // Si hay errores, NO mostrar el loader
+                if (hasErrors) {
+                    document.getElementById("loadingOverlay").classList.add("hidden");
+                    return;
+                }
+
+                // Si todo es correcto, mostrar el loader y deshabilitar el botón
+                document.getElementById("loadingOverlay").classList.remove("hidden");
+                document.getElementById("loginButton").disabled = true;
+            });
+        </script>
+
 
         <script>
                     document.addEventListener("DOMContentLoaded", function () {
@@ -292,11 +418,112 @@
                 });
             });
         </script>
+
+        <script>
+                     document.getElementById("registerForm").addEventListener("submit", function (e) {
+                let hasErrors = false;
+
+                // 📌 Validación del teléfono
+                const phoneInputField = document.querySelector("#phone");
+                const phoneInput = window.intlTelInputGlobals.getInstance(phoneInputField);
+                const phoneError = document.getElementById("phone-error");
+
+                if (!phoneInput.isValidNumber()) {
+                    phoneError.style.display = "block"; // Muestra el mensaje de error
+                    phoneInputField.classList.add("is-invalid"); // Resalta el campo en rojo
+                    hasErrors = true;
+                } else {
+                    phoneError.style.display = "none"; // Oculta el mensaje de error
+                    phoneInputField.classList.remove("is-invalid");
+                }
+
+                // 📌 Validación del correo electrónico
+                const emailInput = document.querySelector("#email");
+                const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                const emailError = emailInput.nextElementSibling; // Busca el <span> con error
+
+                if (!emailRegex.test(emailInput.value)) {
+                    emailError.textContent = "Por favor, ingresa un correo válido.";
+                    emailError.style.display = "block";
+                    hasErrors = true;
+                } else {
+                    emailError.textContent = "";
+                    emailError.style.display = "none";
+                }
+
+                // 📌 Si hay errores, cancelar el envío y ocultar el círculo de carga
+                if (hasErrors) {
+                    e.preventDefault(); // ❌ Evita el envío del formulario
+                    document.getElementById("loadingOverlay").style.display = "none"; // Oculta el círculo de carga
+                    return;
+                }
+
+                // ✅ Si no hay errores, mostramos el círculo de carga y deshabilitamos el botón
+                document.getElementById("loadingOverlay").style.display = "flex";
+                document.getElementById("registerButton").disabled = true;
+            });
+
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const form = document.getElementById("registerForm");
+                const phoneInputField = document.querySelector("#phone");
+                const phoneInput = window.intlTelInputGlobals.getInstance(phoneInputField);
+                const phoneError = document.getElementById("phone-error");
+                const emailInput = document.querySelector("#email");
+                const emailError = emailInput.nextElementSibling;
+                const submitButton = document.getElementById("registerButton");
+
+                function validateForm() {
+                    let isValid = true;
+
+                    // 📌 Validación del teléfono
+                    if (!phoneInput.isValidNumber()) {
+                        phoneError.style.display = "block"; // Mostrar error
+                        phoneInputField.classList.add("is-invalid");
+                        isValid = false;
+                    } else {
+                        phoneError.style.display = "none"; // Ocultar error
+                        phoneInputField.classList.remove("is-invalid");
+                    }
+
+                    // 📌 Validación del correo electrónico
+                    const emailRegex = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                    if (!emailRegex.test(emailInput.value)) {
+                        emailError.textContent = "Por favor, ingresa un correo válido.";
+                        emailError.style.display = "block";
+                        isValid = false;
+                    } else {
+                        emailError.textContent = "";
+                        emailError.style.display = "none";
+                    }
+
+                    // ✅ Si no hay errores, habilita el botón
+                    submitButton.disabled = !isValid;
+                }
+
+                // 📌 Validar en tiempo real cuando el usuario escriba
+                phoneInputField.addEventListener("input", validateForm);
+                emailInput.addEventListener("input", validateForm);
+
+                // 📌 Validar el formulario antes de enviarlo
+                form.addEventListener("submit", function (e) {
+                    validateForm(); // Verifica los campos
+
+                    if (submitButton.disabled) {
+                        e.preventDefault(); // ❌ Evita el envío si hay errores
+                        document.getElementById("loadingOverlay").style.display = "none"; // Oculta la animación
+                    } else {
+                        document.getElementById("loadingOverlay").style.display = "flex"; // ✅ Muestra la animación
+                    }
+                });
+            });
+        </script>
+
         <div class="center-content">
             <br />
             <a href="/Account/Register" class="register-link">
                 Crear cuenta
-            </a>            
+            </a>
         </div>
     </div>
 </div>
