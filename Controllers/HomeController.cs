@@ -13,6 +13,12 @@ namespace CryptoApp.Controllers
             _logger = logger;
         }
 
+
+        public IActionResult Privacy()
+        {
+            return View();
+        }
+
         // Página principal (redirige al login si el usuario no está autenticado)
         public IActionResult Index()
         {
