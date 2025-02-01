@@ -1,8 +1,9 @@
 ﻿using CryptoApp.Models;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.AspNetCore.Authorization;
 namespace CryptoApp.Controllers
 {
+    [Authorize]
     public class CryptoController : Controller
     {
         [HttpGet]

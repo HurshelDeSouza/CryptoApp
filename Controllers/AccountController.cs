@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 using System;
 using System.Security.Cryptography;
 using System.Text;
@@ -375,7 +378,7 @@ namespace CryptoApp.Controllers
                 {
                     customer.LockedUp = DateTime.UtcNow.AddSeconds(30); // Bloqueo por 2 minutos
                     TempData["BlockedUntil"] = customer.LockedUp.Value.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                    TempData["IsAccountBlocked"] = false; // Bloqueo de sesión
+                    TempData["IsAccountBlocked"] = true; // Bloqueo de sesión
                     await _context.SaveChangesAsync();
 
                     ModelState.AddModelError("", "🚫 Tu cuenta ha sido bloqueada por demasiados intentos fallidos. Inténtalo de nuevo en 2 minutos.");
@@ -392,6 +395,21 @@ namespace CryptoApp.Controllers
             customer.LockedUp = null;
             await _context.SaveChangesAsync();
 
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, customer.IdCustomer.ToString()),
+        new Claim(ClaimTypes.Name, customer.Nombre ?? "Usuario"),
+        new Claim(ClaimTypes.Email, customer.Email)
+    };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = true, // Mantiene la sesión aunque el navegador se cierre
+                ExpiresUtc = DateTime.UtcNow.AddMinutes(30) // Expira en 30 minutos
+            };
+
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity), authProperties);
             HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
             HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
 
@@ -429,7 +447,7 @@ namespace CryptoApp.Controllers
             return RedirectToAction("Login");
         }
 
-        [HttpGet]
+       /* [HttpGet]
         public IActionResult Logout()
         {
             // Limpiar todas las variables de sesión
@@ -439,6 +457,12 @@ namespace CryptoApp.Controllers
             Response.Cookies.Delete(".AspNetCore.Session");
 
             return RedirectToAction("Login", "Account");
+        }*/
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Login");
         }
 
         [HttpGet("Account/SecurityQuestions")]

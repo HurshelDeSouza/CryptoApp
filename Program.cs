@@ -1,18 +1,28 @@
-using CryptoApp.Models;
+Ôªøusing CryptoApp.Models;
 using CryptoApp.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure; // Necesario para MySqlServerVersion
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Cargar configuraciÛn desde appsettings.json
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login"; // Redirige si el usuario no est√° autenticado
+        options.AccessDeniedPath = "/Account/AccessDenied"; // Redirige si no tiene permisos
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(1); // Expira en 30 minutos
+        options.SlidingExpiration = true; // Renueva la cookie si hay actividad
+    });
+
+// Cargar configuraci√≥n desde appsettings.json
 builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
 
 //var app = builder.Build();
 
 // Add services to the container.
-builder.Services.AddControllersWithViews(); // ConfiguraciÛn b·sica para controladores y vistas
+builder.Services.AddControllersWithViews(); // Configuraci√≥n b√°sica para controladores y vistas
 builder.Services.AddScoped<TemplateService>();
 
 
@@ -31,7 +41,7 @@ builder.Services.AddSession(options => {
 builder.Services.AddDbContext<CryptoDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
-        new MySqlServerVersion(new Version(8, 0, 0)) // VersiÛn de MySQL
+        new MySqlServerVersion(new Version(8, 0, 0)) // Versi√≥n de MySQL
     ));
 
 
@@ -46,19 +56,19 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // ConfiguraciÛn de HSTS para entornos no de desarrollo
+    // Configuraci√≥n de HSTS para entornos no de desarrollo
     app.UseHsts();
 }
 
-app.UseHttpsRedirection(); // Redirige autom·ticamente las solicitudes HTTP a HTTPS
-app.UseStaticFiles(); // Habilita el uso de archivos est·ticos como CSS, JS, im·genes, etc.
+app.UseHttpsRedirection(); // Redirige autom√°ticamente las solicitudes HTTP a HTTPS
+app.UseStaticFiles(); // Habilita el uso de archivos est√°ticos como CSS, JS, im√°genes, etc.
 
-app.UseRouting(); // ConfiguraciÛn de rutas
-app.UseSession(); // Habilita el middleware de sesiÛn (importante para TempData)
+app.UseRouting(); // Configuraci√≥n de rutas
+app.UseSession(); // Habilita el middleware de sesi√≥n (importante para TempData)
+app.UseAuthentication(); // ‚ùó IMPORTANTE: Llamar antes de Authorization
+app.UseAuthorization(); // Middleware para autorizaci√≥n
 
-app.UseAuthorization(); // Middleware para autorizaciÛn
-
-// ConfiguraciÛn de rutas para controladores
+// Configuraci√≥n de rutas para controladores
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Account}/{action=Login}/{id?}");
