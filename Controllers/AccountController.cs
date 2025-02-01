@@ -447,7 +447,7 @@ namespace CryptoApp.Controllers
             return RedirectToAction("Login");
         }
 
-       /* [HttpGet]
+        [HttpGet]
         public IActionResult Logout()
         {
             // Limpiar todas las variables de sesión
@@ -457,13 +457,13 @@ namespace CryptoApp.Controllers
             Response.Cookies.Delete(".AspNetCore.Session");
 
             return RedirectToAction("Login", "Account");
-        }*/
-        [HttpPost]
+        }
+       /* [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login");
-        }
+        }*/
 
         [HttpGet("Account/SecurityQuestions")]
         public async Task<IActionResult> SecurityQuestions(string token)

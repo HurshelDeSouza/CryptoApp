@@ -5,12 +5,20 @@
 }
 
 <style>
+    .content {
+        display: flex;
+        flex-direction: column;
+        height: 100vh; /* Ocupar toda la altura de la pantalla */
+        overflow: hidden; /* Evitar que aparezca un scroll externo */
+    }
     #privacy-page {
-        max-height: 80vh;
-        overflow-y: auto;
+        flex-grow: 1; /* Ocupar el espacio disponible sin afectar el footer */
+        max-height: calc(80vh + 10px);
+        overflow-y: scroll;
         padding: 20px;
         background: white;
         border-radius: 8px;
+        min-height: calc(100vh - 900px); /* Ajustar altura restando el tamaño del footer */
     }
 </style>
 <div id="privacy-page">

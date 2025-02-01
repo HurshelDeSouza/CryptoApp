@@ -222,54 +222,6 @@
         });
     </script>
 
-    <!--<script>
-                            document.addEventListener("DOMContentLoaded", () => {
-            const verifyPasswordBtn = document.querySelector("#verifyPasswordBtn");
-            const passwordInput = document.querySelector("#passwordInput");
-            const passwordError = document.querySelector("#passwordError");
-
-            verifyPasswordBtn.addEventListener("click", async () => {
-                const password = passwordInput.value;
-                console.log("Validando contraseña:", password);
-
-                try {
-                    const response = await fetch("/Account/VerifyPassword", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({ password }),
-                    });
-
-                    console.log("Respuesta HTTP recibida:", response);
-
-                    const result = await response.json();
-                    console.log("Resultado del servidor:", result);
-
-                    if (response.ok && result.success) {
-                        // Redirigir si la contraseña es correcta
-                        console.log("Contraseña correcta. Redirigiendo...");
-                        window.location.href = "/Crypto/UserProfile";
-                    } else {
-                        // Mostrar mensaje de error si la contraseña es incorrecta
-                        passwordError.textContent = result.message || "Contraseña incorrecta.";
-                        passwordError.style.display = "block";
-                    }
-                } catch (error) {
-                    console.error("Error durante la validación de contraseña:", error);
-                    passwordError.textContent = "Error al intentar validar la contraseña.";
-                    passwordError.style.display = "block";
-                }
-            });
-
-            // Ocultar mensaje de error si el usuario cambia la contraseña
-            passwordInput.addEventListener("input", () => {
-                passwordError.style.display = "none";
-            });
-        });
-
-    </script>
-
     <!-- Footer -->
     <footer>
         <div class="container">
