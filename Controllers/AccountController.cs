@@ -104,19 +104,6 @@ namespace CryptoApp.Controllers
             return View(customer);
         }
 
-        // Mostrar la confirmación del registro
-        /* [HttpGet]
-         public IActionResult RegistrationConfirmation()
-         {
-             if (TempData["CustomerEmail"] == null)
-             {
-                 return RedirectToAction("Register");
-             }
-
-             ViewBag.Email = TempData["CustomerEmail"]?.ToString();
-             return View();
-         }*/
-
         // Manejar la verificación del correo
         public async Task<IActionResult> VerifyEmail(string token)
         {
@@ -308,15 +295,7 @@ namespace CryptoApp.Controllers
             return View();
         }
 
-        /* public IActionResult RegistrationConfirmation(string email)
-         {
-             if (string.IsNullOrEmpty(email))
-             {
-                 return RedirectToAction("Error"); // Redirigir a una página de error si el email es nulo o vacío
-             }
-
-             return View(email); // Pasar el correo a la vista como modelo
-         }*/
+        
 
         [HttpGet]
         public IActionResult Login()
@@ -452,7 +431,7 @@ namespace CryptoApp.Controllers
         {
             // Limpiar todas las variables de sesión
             HttpContext.Session.Clear();
-
+            HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             // Invalidar cookies de autenticación si las usas
             Response.Cookies.Delete(".AspNetCore.Session");
 

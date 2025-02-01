@@ -19,7 +19,7 @@ namespace CryptoApp.Controllers
 
             return View();
         }
-
+        [Authorize]
         [HttpGet]
         public IActionResult UserProfile()
         {
