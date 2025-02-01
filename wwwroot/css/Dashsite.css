@@ -185,8 +185,8 @@ footer {
 
 #privacy-page {
     max-width: 800px;
-    margin: 40px auto;
-    padding: 20px;
+    margin: auto;
+    padding: 10px;
     background-color: #fff;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
     border-radius: 8px;

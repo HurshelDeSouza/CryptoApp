@@ -12,7 +12,7 @@
 </head>
 
 <body>
-    <div class="container mt-6">
+    <div class="container mt-6" id="privacy-page">
         <div id="privacy-container" class="p-4 shadow-lg rounded bg-white">
             <h1 class="text-left fw-bold">AVISO DE PRIVACIDAD</h1>
 
@@ -98,7 +98,7 @@
         </div>
     </div>
 
-    <footer class="footer text-center mt-4 p-3">
+    <footer class="footer">
         <p class="mb-0">
             &copy; 2025 GHR I & T. Todos los derechos reservados. |
             <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-primary">Política de Privacidad</a>
@@ -117,28 +117,35 @@
             min-height: 100vh;
         }
 
-        #privacy-container {
-            max-width: 800px;
-            margin: auto;
-            padding: 10px;
-            background: #fff;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
+        .content {
+        display: flex;
+        flex-direction: column;
+        height: 100vh; /* Ocupar toda la altura de la pantalla */
+        overflow: hidden; /* Evitar que aparezca un scroll externo */
+    }
+    #privacy-page {
+        flex-grow: 1; /* Ocupar el espacio disponible sin afectar el footer */
+        max-height: calc(80vh + 10px);
+        overflow-y: scroll;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        min-height: calc(100vh - 900px); /* Ajustar altura restando el tamaño del footer */
+    }
+        footer {
+    margin-top: 2rem;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+}
+
+    footer a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+        footer a:hover {
+            text-decoration: underline;
         }
-
-        .footer {
-            font-size: 14px;
-            color: #333;
-            background: transparent;
-        }
-
-            .footer a {
-                color: #007bff;
-               
-            }
-
-                .footer a:hover {
-                    text-decoration: underline;
-                }
     </style>
 </body>
