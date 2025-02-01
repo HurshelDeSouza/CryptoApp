@@ -44,6 +44,30 @@ namespace CryptoApp.Controllers
             }
         }
 
+        public IActionResult Activos()
+        {
+            return View();
+        }
+
+        public IActionResult Deposito()
+        {
+            return View();
+        }
+        public IActionResult Portafolio()
+        {
+            return View();
+        }
+
+        public IActionResult Resumen()
+        {
+            return View();
+        }
+
+        public IActionResult Retiro
+            ()
+        {
+            return View();
+        }
 
     }
 }
