@@ -19,12 +19,22 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 // Cargar configuración desde appsettings.json
 builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
 
-//var app = builder.Build();
+
+// Configurar la sesión correctamente
+builder.Services.AddDistributedMemoryCache(); // Necesario para almacenar sesiones en memoria
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Tiempo de expiración de sesión
+    options.Cookie.HttpOnly = true; // Seguridad contra ataques XSS
+    options.Cookie.IsEssential = true; // Para que funcione en GDPR
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews(); // Configuración básica para controladores y vistas
 builder.Services.AddScoped<TemplateService>();
 
+// Agregar HttpContextAccessor para manejar sesión en servicios
+builder.Services.AddHttpContextAccessor();
 
 // Agregar soporte para TempData con Session
 builder.Services.AddControllersWithViews()

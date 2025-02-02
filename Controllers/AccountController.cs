@@ -392,6 +392,8 @@ namespace CryptoApp.Controllers
             HttpContext.Session.SetString("UserId", customer.IdCustomer.ToString());
             HttpContext.Session.SetString("UserName", customer.Nombre ?? "Usuario");
 
+            Console.WriteLine("CustomerId guardado en sesión: " + HttpContext.Session.GetString("UserId"));
+
             return RedirectToAction("Dashboard", "Crypto");
 
         }
@@ -664,184 +666,120 @@ namespace CryptoApp.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateSecurityQuestions()
         {
-            // Obtener el ID del usuario desde la sesión
             var userId = HttpContext.Session.GetString("UserId");
+            Console.WriteLine($"🔍 Intentando obtener UserId desde sesión en UpdateSecurityQuestions: {userId}");
+
             if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
             {
-                return RedirectToAction("Login", "Account");
+                Console.WriteLine("❌ No se encontró UserId en sesión.");
+                return Unauthorized(new { success = false, message = "Usuario no autenticado." });
             }
 
-            // Cargar las preguntas disponibles
-            var availableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+            Console.WriteLine($"✅ CustomerId recuperado en UpdateSecurityQuestions: {customerId}");
 
-            // Cargar las preguntas actuales del cliente
+            // 🔹 Obtener solo las preguntas seleccionadas por el usuario
             var customerQuestions = await _context.CustomerQuestions
                 .Where(q => q.IdCustomer == customerId)
                 .OrderBy(q => q.Order)
+                .Select(q => q.IdQuestion) // Solo el ID de la pregunta
                 .ToListAsync();
 
-            // Crear el modelo de vista
-            var model = new SecurityQuestionsViewModel
-            {
-                CustomerId = customerId,
-                AvailableQuestions = availableQuestions,
-                Q1 = customerQuestions.ElementAtOrDefault(0)?.IdQuestion ?? 0,
-                Q2 = customerQuestions.ElementAtOrDefault(1)?.IdQuestion ?? 0,
-                Q3 = customerQuestions.ElementAtOrDefault(2)?.IdQuestion ?? 0,
-                A1 = customerQuestions.ElementAtOrDefault(0)?.Response ?? string.Empty,
-                A2 = customerQuestions.ElementAtOrDefault(1)?.Response ?? string.Empty,
-                A3 = customerQuestions.ElementAtOrDefault(2)?.Response ?? string.Empty
-            };
+            var availableQuestions = await _context.CustomerQrecoveries.ToListAsync();
 
-            // Renderizar la vista con el modelo
-            return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+            return Json(new
+            {
+                success = true,
+                customerId = customerId,
+                selectedQuestions = customerQuestions,
+                availableQuestions
+            });
         }
+
+
 
         [HttpPost]
         public async Task<IActionResult> UpdateSecurityQuestions(SecurityQuestionsViewModel model)
         {
 
+            Console.WriteLine($"🔍 Preguntas Recibidas en el POST:");
+            Console.WriteLine($"Q1: {model.Q1}");
+            Console.WriteLine($"Q2: {model.Q2}");
+            Console.WriteLine($"Q3: {model.Q3}");
+
+
             var userId = HttpContext.Session.GetString("UserId");
+
+
             if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
             {
-                Console.WriteLine("UserId en sesión es nulo o inválido.");
+                Console.WriteLine("❌ No se encontró UserId en sesión.");
                 return RedirectToAction("Login", "Account");
             }
 
+
             if (model.CustomerId <= 0)
             {
-                Console.WriteLine("CustomerId inválido.");
-                ModelState.AddModelError("", "El ID del cliente no es válido.");
+                model.CustomerId = customerId;
+            }
+
+            // 📢 LOG para depuración: Verificar lo que recibe el servidor
+            Console.WriteLine($"🔍 Preguntas Recibidas en el POST:");
+            Console.WriteLine($"Q1: {model.Q1}");
+            Console.WriteLine($"Q2: {model.Q2}");
+            Console.WriteLine($"Q3: {model.Q3}");
+
+            var selectedQuestions = new List<int> { model.Q1, model.Q2, model.Q3 };
+
+            if (selectedQuestions.Distinct().Count() != 3)
+            {
+                Console.WriteLine("❌ Error: Se han enviado preguntas duplicadas al servidor.");
+                ModelState.AddModelError("", "Debes seleccionar tres preguntas diferentes.");
                 model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
             }
-            else
-            if (!ModelState.IsValid)
-            {
-                Console.WriteLine("ModelState no es válido.");
-                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
-                var availableQuestions = await _context.CustomerQrecoveries.ToListAsync(); // Carga las preguntas disponibles
 
-                if (model.CustomerId <= 0)
-                {
-                    Console.WriteLine("CustomerId inválido.");
-                    ModelState.AddModelError("", "El ID del Cliente no es válido.");
-                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel
-                    {
-                        SecurityQuestions = new SecurityQuestionsViewModel
-                        {
-                            CustomerId = model.CustomerId,
-                            AvailableQuestions = availableQuestions // Aquí se pasa correctamente
-                        }
-                    });
-                }
-                else if (!ModelState.IsValid)
-                {
-                    Console.WriteLine("ModelState no es válido.");
-                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel
-                    {
-                        SecurityQuestions = new SecurityQuestionsViewModel
-                        {
-                            CustomerId = model.CustomerId,
-                            AvailableQuestions = availableQuestions // Aquí se pasa correctamente
-                        }
-                    });
-                }
-
-
-
-            }
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                Console.WriteLine("Iniciando actualización de preguntas.");
-
-                // Validar preguntas seleccionadas únicas
-                var selectedQuestions = new[] { model.Q1, model.Q2, model.Q3 };
-                Console.WriteLine($"Preguntas seleccionadas: {string.Join(", ", selectedQuestions)}");
-                if (selectedQuestions.Distinct().Count() != 3)
-                {
-                    Console.WriteLine("Preguntas duplicadas detectadas.");
-                    ModelState.AddModelError("", "No puedes seleccionar la misma pregunta más de una vez.");
-                    model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
-                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
-                }
-
-                Console.WriteLine("Preguntas válidas. Procediendo con eliminación.");
-
-                // Iniciar transacción
-
-
-                // Eliminar preguntas existentes para el cliente
+                Console.WriteLine("🗑️ Eliminando preguntas antiguas...");
                 var existingQuestions = await _context.CustomerQuestions
                     .Where(q => q.IdCustomer == model.CustomerId)
                     .ToListAsync();
 
-                Console.WriteLine($"Preguntas existentes encontradas: {existingQuestions.Count}");
-
                 if (existingQuestions.Any())
                 {
                     _context.CustomerQuestions.RemoveRange(existingQuestions);
-                    await _context.SaveChangesAsync(); // Aplicar cambios
-                    Console.WriteLine("Preguntas existentes eliminadas.");
-                }
-                else
-                if (string.IsNullOrEmpty(model.A1) || string.IsNullOrEmpty(model.A2) || string.IsNullOrEmpty(model.A3))
-                {
-                    Console.WriteLine("Las respuestas no pueden estar vacías.");
-                    ModelState.AddModelError("", "Todas las respuestas son obligatorias.");
-                    model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
-                    return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
+                    await _context.SaveChangesAsync();
+                    Console.WriteLine($"✅ {existingQuestions.Count} preguntas eliminadas.");
                 }
 
-                // Insertar nuevas preguntas
-                var newQuestions = new List<CustomerQuestion>
-        {
-            new CustomerQuestion
-            {
-                IdCustomer = model.CustomerId,
-                IdQuestion = model.Q1,
-                Response = BCrypt.Net.BCrypt.HashPassword(model.A1),
-                Order = 1
-            },
-            new CustomerQuestion
-            {
-                IdCustomer = model.CustomerId,
-                IdQuestion = model.Q2,
-                Response = BCrypt.Net.BCrypt.HashPassword(model.A2),
-                Order = 2
-            },
-            new CustomerQuestion
-            {
-                IdCustomer = model.CustomerId,
-                IdQuestion = model.Q3,
-                Response = BCrypt.Net.BCrypt.HashPassword(model.A3),
-                Order = 3
-            }
-        };
+                Console.WriteLine("📝 Guardando nuevas preguntas...");
 
-                Console.WriteLine("Guardando nuevas preguntas.");
+                var newQuestions = new List<CustomerQuestion>{
+                  new CustomerQuestion { IdCustomer = model.CustomerId, IdQuestion = model.Q1, Response = BCrypt.Net.BCrypt.HashPassword(model.A1), Order = 1 },
+                  new CustomerQuestion { IdCustomer = model.CustomerId, IdQuestion = model.Q2, Response = BCrypt.Net.BCrypt.HashPassword(model.A2), Order = 2 },
+                  new CustomerQuestion { IdCustomer = model.CustomerId, IdQuestion = model.Q3, Response = BCrypt.Net.BCrypt.HashPassword(model.A3), Order = 3 }
+                  };
 
                 _context.CustomerQuestions.AddRange(newQuestions);
-                await _context.SaveChangesAsync(); // Guardar las nuevas preguntas
-
-                // Confirmar transacción
+                await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                Console.WriteLine("Preguntas actualizadas correctamente.");
+                Console.WriteLine("✅ Preguntas de seguridad actualizadas correctamente.");
                 TempData["Success"] = "Preguntas de seguridad actualizadas correctamente.";
+
                 return RedirectToAction("Dashboard", "Crypto");
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                Console.WriteLine($"Error al actualizar las preguntas: {ex.Message}");
-                ModelState.AddModelError("", $"Error al actualizar las preguntas: {ex.Message}");
-                model.AvailableQuestions = await _context.CustomerQrecoveries.ToListAsync();
+                Console.WriteLine($"❌ Error al actualizar preguntas: {ex.Message}");
+                ModelState.AddModelError("", "Error al actualizar las preguntas.");
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
-
             }
         }
+
+
 
         [HttpGet]
         public IActionResult ForgotPasswordConfirmation()

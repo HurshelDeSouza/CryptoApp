@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil del Usuario</title>    
+    <title>Perfil del Usuario</title>
     <!--<link rel="stylesheet" href="/css/bootstrap.min.css">-->
 
 </head>
@@ -36,7 +36,7 @@
 
         <!-- Tab content -->
         <div class="tab-content">
-            
+
             <!-- Change Password Tab -->
             <div class="tab-pane fade" id="change-password" role="tabpanel">
                 <h5>Cambiar Contraseña</h5>
@@ -53,7 +53,7 @@
                     <div class="mb-3 position-relative">
                         <label for="current-password" class="form-label">Contraseña Actual</label>
                         <div class="input-group">
-                            <input id="current-password"  asp-for="ChangePassword.CurrentPassword" class="form-control" required type="password" />
+                            <input id="current-password" asp-for="ChangePassword.CurrentPassword" class="form-control" required type="password" />
                             <button type="button" class="btn btn-outline-secondary toggle-password" data-target="current-password">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -65,7 +65,7 @@
                     <div class="mb-3">
                         <label for="password" class="form-label">Nueva Contraseña</label>
                         <div class="input-group">
-                            <input id="password" asp-for="ChangePassword.NewPassword" class="form-control"  required />
+                            <input id="password" asp-for="ChangePassword.NewPassword" class="form-control" required />
                             <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -91,7 +91,7 @@
                     <div class="mb-3 position-relative">
                         <label for="confirm-password" class="form-label">Confirmar Contraseña</label>
                         <div class="input-group">
-                            <input id="confirm-password" asp-for="ChangePassword.ConfirmPassword" class="form-control"  required type="password" />
+                            <input id="confirm-password" asp-for="ChangePassword.ConfirmPassword" class="form-control" required type="password" />
                             <button type="button" class="btn btn-outline-secondary toggle-password" data-target="confirm-password">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -315,88 +315,157 @@
                     }
                 </style>
 
-                <form asp-action="UpdateSecurityQuestions" asp-controller="Account" method="post">
-                    <input type="hidden" asp-for="SecurityQuestions.CustomerId" value="@Model.SecurityQuestions.CustomerId" />
-                    <p>CustomerId en modelo: @Model.SecurityQuestions.CustomerId</p>
-                    if (model.CustomerId <= 0)
-                    {
-                    model.CustomerId = int.Parse(HttpContext.Session.GetString("UserId") ?? "0");
-                    }
+                <form id="securityForm" asp-action="UpdateSecurityQuestions" asp-controller="Account" method="post">
+                    <input type="hidden" id="CustomerId" name="CustomerId" value="@Model.SecurityQuestions.CustomerId" />
 
                     <div class="form-group">
                         <label>Primera pregunta</label>
-                        <select id="Q1" asp-for="SecurityQuestions.Q1"
-                                asp-items="@(new SelectList(Model.SecurityQuestions.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                                class="form-control question-select question-dropdown">
-                            <option value="" disabled selected>Primera pregunta de seguridad</option>
+                        <select id="Q1" name="Q1" class="form-control">
+                            <option value="" disabled selected>Selecciona una pregunta</option>
+                            @foreach (var question in Model.SecurityQuestions.AvailableQuestions)
+                            {
+                                <option value="@question.IdCustomerQrecovery"
+                                        selected="@(Model.SecurityQuestions.Q1 == question.IdCustomerQrecovery ? "selected" : null)">
+                                    @question.Question
+                                </option>
+                            }
                         </select>
-                        <input asp-for="SecurityQuestions.A1" placeholder="Respuesta 1" class="form-control" />
+
+                        <input type="text" name="A1" placeholder="Respuesta 1" class="form-control" required />
                     </div>
 
                     <div class="form-group">
                         <label>Segunda pregunta</label>
-                        <select id="Q2" asp-for="SecurityQuestions.Q2"
-                                asp-items="@(new SelectList(Model.SecurityQuestions.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                                class="form-control question-select question-dropdown">
-                            <option value="" disabled selected>Segunda pregunta de seguridad</option>
+                        <select id="Q2" name="Q2" class="form-control">
+                            <option value="" disabled selected>Selecciona una pregunta</option>
+                            @foreach (var question in Model.SecurityQuestions.AvailableQuestions)
+                            {
+                                <option value="@question.IdCustomerQrecovery"
+                                        selected="@(Model.SecurityQuestions.Q2 == question.IdCustomerQrecovery ? "selected" : null)">
+                                    @question.Question
+                                </option>
+                            }
                         </select>
-                        <input asp-for="SecurityQuestions.A2" placeholder="Respuesta 2" class="form-control" />
+
+                        <input type="text" name="A2" placeholder="Respuesta 2" class="form-control" required />
                     </div>
 
                     <div class="form-group">
                         <label>Tercera pregunta</label>
-                        <select id="Q3" asp-for="SecurityQuestions.Q3"
-                                asp-items="@(new SelectList(Model.SecurityQuestions.AvailableQuestions, "IdCustomerQrecovery", "Question"))"
-                                class="form-control question-select question-dropdown">
-                            <option value="" disabled selected>Tercera pregunta de seguridad</option>
+                        <select id="Q3" name="Q3" class="form-control">
+                            <option value="" disabled selected>Selecciona una pregunta</option>
+                            @foreach (var question in Model.SecurityQuestions.AvailableQuestions)
+                            {
+                                <option value="@question.IdCustomerQrecovery"
+                                        selected="@(Model.SecurityQuestions.Q3 == question.IdCustomerQrecovery ? "selected" : null)">
+                                    @question.Question
+                                </option>
+                            }
                         </select>
-                        <input asp-for="SecurityQuestions.A3" placeholder="Respuesta 3" class="form-control" />
+
+                        <input type="text" name="A3" placeholder="Respuesta 3" class="form-control" required />
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <button type="submit" class="btn btn-primary" id="submitButton1" >Guardar</button>
                 </form>
+
 
                 <script>
                     document.addEventListener("DOMContentLoaded", function () {
-                        // Selecciona los elementos por ID
+                        const form = document.getElementById("securityForm");
+                        const submitButton = document.getElementById("submitButton1");
                         const selectQ1 = document.getElementById("Q1");
                         const selectQ2 = document.getElementById("Q2");
                         const selectQ3 = document.getElementById("Q3");
+                        const inputA1 = document.getElementById("A1");
+                        const inputA2 = document.getElementById("A2");
+                        const inputA3 = document.getElementById("A3");
 
-                        if (selectQ1 && selectQ2 && selectQ3) {
-                            // Ocultar opciones seleccionadas en otros selects
-                            function updateAvailableOptions() {
-                                const selectedValues = new Set([
-                                    selectQ1.value,
-                                    selectQ2.value,
-                                    selectQ3.value,
-                                ]);
+                        // 🔹 Cargar preguntas de seguridad cuando el usuario haga clic en la pestaña
+                        document.getElementById("security-questions-tab").addEventListener("click", function () {
+                            console.log("📢 Cargando preguntas desde el servidor...");
 
-                                [selectQ1, selectQ2, selectQ3].forEach((select) => {
-                                    Array.from(select.options).forEach((option) => {
-                                        // Mostrar opciones si no están seleccionadas o son la opción seleccionada actual
-                                        if (selectedValues.has(option.value) && option.value !== select.value) {
-                                            option.style.display = "none";
-                                        } else {
-                                            option.style.display = "block";
-                                        }
+                            fetch('/Account/UpdateSecurityQuestions')
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    console.log("✅ Preguntas de seguridad cargadas correctamente.");
+
+                                    document.getElementById("CustomerId").value = data.customerId;
+
+                                    [selectQ1, selectQ2, selectQ3].forEach(select => {
+                                        select.innerHTML = '<option value="" disabled selected>Selecciona una pregunta</option>';
+                                        data.availableQuestions.forEach(question => {
+                                            const option = document.createElement("option");
+                                            option.value = question.idCustomerQrecovery;
+                                            option.textContent = question.question;
+                                            select.appendChild(option);
+                                        });
                                     });
+
+                                    selectQ1.value = data.selectedQuestions[0] || "";
+                                    selectQ2.value = data.selectedQuestions[1] || "";
+                                    selectQ3.value = data.selectedQuestions[2] || "";
+
+                                    updateAvailableOptions();
+                                    validateForm();
+                                } else {
+                                    console.log("❌ No hay preguntas de seguridad configuradas.");
+                                    alert("No hay preguntas de seguridad configuradas.");
+                                }
+                            })
+                            .catch(error => console.error("❌ Error en la solicitud AJAX:", error));
+                        });
+
+                        // 🔹 Evita preguntas duplicadas en los selects
+                        function updateAvailableOptions() {
+                            const selectedValues = new Set([selectQ1.value, selectQ2.value, selectQ3.value]);
+
+                            [selectQ1, selectQ2, selectQ3].forEach(select => {
+                                Array.from(select.options).forEach(option => {
+                                    if (option.value && selectedValues.has(option.value) && option.value !== select.value) {
+                                        option.hidden = true;
+                                    } else {
+                                        option.hidden = false;
+                                    }
                                 });
-                            }
-
-                            // Escucha eventos de cambio en los selects
-                            [selectQ1, selectQ2, selectQ3].forEach((select) => {
-                                select.addEventListener("change", updateAvailableOptions);
                             });
-
-                            // Inicializa las opciones al cargar la página
-                            updateAvailableOptions();
                         }
+
+                        // 🔹 Verifica si todos los campos están llenos para habilitar el botón
+                        function validateForm() {
+                            const allSelected = selectQ1.value && selectQ2.value && selectQ3.value;
+                            const allAnswered = inputA1.value.trim() !== "" && inputA2.value.trim() !== "" && inputA3.value.trim() !== "";
+
+                            submitButton1.disabled = !(allSelected && allAnswered);
+                        }
+
+                        // 🔹 Evento para actualizar la lista de opciones cuando se cambia una pregunta
+                        [selectQ1, selectQ2, selectQ3].forEach(select => {
+                            select.addEventListener("change", function () {
+                                updateAvailableOptions();
+                                validateForm();
+                            });
+                        });
+
+                        // 🔹 Evento para validar respuestas cuando el usuario escribe
+                        [inputA1, inputA2, inputA3].forEach(input => {
+                            input.addEventListener("input", validateForm);
+                        });
+
+                        // 🔹 Inicializar validaciones al cargar la página
+                        updateAvailableOptions();
+                        validateForm();
+
+                        // 🔹 Evitar que el usuario regrese a la página anterior
+                        window.addEventListener("popstate", function (event) {
+                            alert("No puedes regresar a esta página.");
+                            window.location.href = "/Account/Login";
+                        });
                     });
                 </script>
 
             </div>
-
         </div>
     </div>
 </body>

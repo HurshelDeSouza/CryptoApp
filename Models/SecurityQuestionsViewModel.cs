@@ -16,7 +16,7 @@
         public string? Token { get; set; }
 
         // La lista de preguntas disponibles en la BD
-        public List<CustomerQrecovery> AvailableQuestions { get; set; }
+        public List<CustomerQrecovery> AvailableQuestions { get; set; } = new List<CustomerQrecovery>();
 
         public SecurityQuestionsViewModel()
         {
