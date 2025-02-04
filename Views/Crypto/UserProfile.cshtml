@@ -30,7 +30,10 @@
                 <a class="nav-link" id="security-questions-tab" data-bs-toggle="tab" href="#security-questions" role="tab">Preguntas de Seguridad</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" id="subir-documentos-tab" data-bs-toggle="tab" href="#subir-documentos" role="tab">Subir Documentos</a>
+                <a class="nav-link" id="subir-documentos-tab" data-bs-toggle="tab" href="#subir-documentos" role="tab">Documentos</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="kyc-tab" data-bs-toggle="tab" href="#kyc" role="tab">KYC</a>
             </li>
             <li class="nav-item">
                 <!-- <a class="nav-link" id="direct-access-tab" data-bs-toggle="tab" href="#direct-access" role="tab">Acceso Directo</a> -->
@@ -470,9 +473,9 @@
 
             </div>
 
-            <!-- Subir Documentos -->
+            <!-- DOCUMENT -->
             <div class="tab-pane fade" id="subir-documentos" role="tabpanel">
-                <h5>Subir Documentos</h5>
+                <h5>Documentos</h5>
 
                 @if (!ViewData.ModelState.IsValid)
                 {
@@ -493,7 +496,7 @@
                     
 
                     <div class="form-group">
-                        <label>Tipo de Documento</label>
+                        <!--<label>Tipo de Documento</label>-->
                         <select id="documentType" asp-for="UploadDocument.DocumentType" class="form-control" required>
                             <option value="">Seleccione un documento</option>
                             <option value="Pasaporte">Pasaporte</option>
@@ -623,6 +626,12 @@
                     }
                 </script>
 
+            </div>
+
+            <!-- KYC -->
+            <div class="tab-pane fade" id="kyc" role="tabpanel">
+                <h5>KYC</h5>
+               
             </div>
         </div>
     </div>
