@@ -172,10 +172,7 @@ public partial class CryptoDbContext : DbContext
                 .HasColumnName("picture_back");
             entity.Property(e => e.PictureFront)
                 .HasColumnType("mediumblob")
-                .HasColumnName("picture_front");
-            entity.Property(e => e.PictureName)
-                .HasMaxLength(255)
-                .HasColumnName("picture_name");
+                .HasColumnName("picture_front");           
             entity.Property(e => e.Type)
                 .HasMaxLength(45)
                 .HasColumnName("type");

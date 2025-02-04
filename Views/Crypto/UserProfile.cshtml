@@ -30,7 +30,7 @@
                 <a class="nav-link" id="security-questions-tab" data-bs-toggle="tab" href="#security-questions" role="tab">Preguntas de Seguridad</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" id="subir-documentos-tab" data-bs-toggle="tab" href="#subir-documentos" role="tab">Subir Foto Documentos</a>
+                <a class="nav-link" id="subir-documentos-tab" data-bs-toggle="tab" href="#subir-documentos" role="tab">Subir Documentos</a>
             </li>
             <li class="nav-item">
                 <!-- <a class="nav-link" id="direct-access-tab" data-bs-toggle="tab" href="#direct-access" role="tab">Acceso Directo</a> -->
@@ -472,7 +472,7 @@
 
             <!-- Subir Documentos -->
             <div class="tab-pane fade" id="subir-documentos" role="tabpanel">
-                <h5>Subir Foto Documentos</h5>
+                <h5>Subir Documentos</h5>
 
                 @if (!ViewData.ModelState.IsValid)
                 {
@@ -490,12 +490,12 @@
                     <!-- ✅ CustomerId -->
                     <input type="hidden" id="customerId" name="UploadDocument.CustomerId" />
 
-                    <p>CustomerId: @Html.Raw(Model.UploadDocument.CustomerId)</p>
+                    
 
                     <div class="form-group">
                         <label>Tipo de Documento</label>
                         <select id="documentType" asp-for="UploadDocument.DocumentType" class="form-control" required>
-                            <option value="">Seleccione un tipo</option>
+                            <option value="">Seleccione un documento</option>
                             <option value="Pasaporte">Pasaporte</option>
                             <option value="Licencia">Licencia de Conducir</option>
                             <option value="ID">Identificación Oficial</option>
@@ -510,20 +510,20 @@
                             <!-- ✅ Subir Foto del Anverso -->
                             <div class="col-md-6 text-center" id="frontImageGroup">
                                 <label>Subir foto del anverso:</label>
-                                <input type="file" asp-for="UploadDocument.FrontImage" class="form-control" accept="image/*" onchange="previewImage(this, 'frontPreview')"/>
+                                <input type="file" asp-for="UploadDocument.FrontImage" class="form-control" accept="image/*" onchange="previewImage(this, 'frontPreview')" required />
                                 <span asp-validation-for="UploadDocument.FrontImage" class="text-danger"></span>
                                 <div class="preview-box">
-                                    <img id="frontPreview" src="~/img/default.png" alt="Vista previa del anverso" class="preview-image" />
+                                    <img id="frontPreview" @*src="~/img/default.png"*@ alt="Vista previa del anverso" />
                                 </div>
                             </div>
 
                             <!-- ✅ Foto Trasera (se oculta para pasaporte) -->
                             <div class="col-md-6 text-center" id="backImageGroup">
                                 <label>Subir foto del reverso:</label>
-                                <input type="file" asp-for="UploadDocument.BackImage" class="form-control" accept="image/*" onchange="previewImage(this, 'backPreview')" required />
+                                <input type="file" asp-for="UploadDocument.BackImage" class="form-control" accept="image/*" onchange="previewImage(this, 'backPreview')"  />
                                 <span asp-validation-for="UploadDocument.BackImage" class="text-danger"></span>
                                 <div class="preview-box">
-                                    <img id="backPreview" src="~/img/default.png" alt="Vista previa del reverso" class="preview-image" />
+                                    <img id="backPreview" src="~/img/default.png" alt="Vista previa del reverso" />
                                 </div>
                             </div>
                         </div>
@@ -535,20 +535,36 @@
                 <!-- ✅ Estilos -->
                 <style>
                     .preview-box {
-                        width: 100%;
+                        width: 200px; /* Tamaño fijo */
                         height: 200px;
                         border: 1px dashed #ccc;
                         display: flex;
                         justify-content: center;
                         align-items: center;
-                        margin-top: 10px;
+                        overflow: hidden;
+                        background-color: #f8f8f8; /* Fondo gris claro */
                     }
 
                     .preview-image {
                         max-width: 100%;
                         max-height: 100%;
+                        object-fit: contain; /* 🔹 Muestra la imagen completa sin recortar */
+                        border-radius: 0; /* 🔹 Mantiene el cuadrado */
                     }
                 </style>
+
+                <script>
+                    function previewImage(input, previewId) {
+                        let file = input.files[0]; // Obtener el archivo
+                        if (file) {
+                            let reader = new FileReader();
+                            reader.onload = function (e) {
+                                document.getElementById(previewId).src = e.target.result; // Asignar la imagen
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    }
+                </script>
 
                 <!-- ✅ Scripts -->
                 <script>
@@ -574,6 +590,7 @@
                             let documentUploadSection = document.getElementById("documentUploadSection");
                             let frontImageGroup = document.getElementById("frontImageGroup");
                             let backImageGroup = document.getElementById("backImageGroup");
+                            let backImageInput = document.querySelector("#backImageGroup input");
 
                             if (docType === "") {
                                 documentUploadSection.style.display = "none"; // Ocultar todo si no se ha seleccionado un tipo
@@ -583,9 +600,11 @@
                                 if (docType === "Pasaporte") {
                                     frontImageGroup.style.display = "block"; // Mostrar solo anverso
                                     backImageGroup.style.display = "none"; // Ocultar reverso
+                                     backImageInput.removeAttribute("required"); // ❌ Quitar "required" en Pasaporte
                                 } else {
                                     frontImageGroup.style.display = "block"; // Mostrar anverso
                                     backImageGroup.style.display = "block"; // Mostrar reverso
+                                    backImageInput.setAttribute("required", "required"); // ✅ Agregar "required" solo cuando no es Pasaporte
                                 }
                             }
                         });

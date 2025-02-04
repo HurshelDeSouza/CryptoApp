@@ -13,8 +13,6 @@ public partial class CustomerPic
     [Required]
     public string Type { get; set; }
 
-    public string? PictureName { get; set; }
-
     public byte[]? PictureFront { get; set; }
 
     public byte[]? PictureBack { get; set; }
