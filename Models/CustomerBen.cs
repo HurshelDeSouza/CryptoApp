@@ -15,6 +15,8 @@ public partial class CustomerBen
 
     public string? ApeMat { get; set; }
 
+    public string? Tel { get; set; }
+
     public string? Relacion { get; set; }
 
     public decimal? Porce { get; set; }

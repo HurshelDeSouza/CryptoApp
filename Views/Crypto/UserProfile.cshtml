@@ -30,6 +30,9 @@
                 <a class="nav-link" id="security-questions-tab" data-bs-toggle="tab" href="#security-questions" role="tab">Preguntas de Seguridad</a>
             </li>
             <li class="nav-item">
+                <a class="nav-link" id="subir-documentos-tab" data-bs-toggle="tab" href="#subir-documentos" role="tab">Subir Foto Documentos</a>
+            </li>
+            <li class="nav-item">
                 <!-- <a class="nav-link" id="direct-access-tab" data-bs-toggle="tab" href="#direct-access" role="tab">Acceso Directo</a> -->
             </li>
         </ul>
@@ -366,7 +369,7 @@
                         <input type="text" name="A3" placeholder="Respuesta 3" class="form-control" required />
                     </div>
 
-                    <button type="submit" class="btn btn-primary" id="submitButton1" >Guardar</button>
+                    <button type="submit" class="btn btn-primary" id="submitButton1">Guardar</button>
                 </form>
 
 
@@ -463,6 +466,142 @@
                             window.location.href = "/Account/Login";
                         });
                     });
+                </script>
+
+            </div>
+
+            <!-- Subir Documentos -->
+            <div class="tab-pane fade" id="subir-documentos" role="tabpanel">
+                <h5>Subir Foto Documentos</h5>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-action="UploadDocument" asp-controller="Account" method="post" enctype="multipart/form-data">
+                    <!-- ✅ CustomerId -->
+                    <input type="hidden" id="customerId" name="UploadDocument.CustomerId" />
+
+                    <p>CustomerId: @Html.Raw(Model.UploadDocument.CustomerId)</p>
+
+                    <div class="form-group">
+                        <label>Tipo de Documento</label>
+                        <select id="documentType" asp-for="UploadDocument.DocumentType" class="form-control" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="Pasaporte">Pasaporte</option>
+                            <option value="Licencia">Licencia de Conducir</option>
+                            <option value="ID">Identificación Oficial</option>
+                        </select>
+                        <span asp-validation-for="UploadDocument.DocumentType" class="text-danger"></span>
+                    </div>
+
+                    <!-- ✅ Sección de carga de documentos -->
+                    <div id="documentUploadSection" style="display: none;">
+                        <!-- Oculto inicialmente -->
+                        <div class="row">
+                            <!-- ✅ Subir Foto del Anverso -->
+                            <div class="col-md-6 text-center" id="frontImageGroup">
+                                <label>Subir foto del anverso:</label>
+                                <input type="file" asp-for="UploadDocument.FrontImage" class="form-control" accept="image/*" onchange="previewImage(this, 'frontPreview')"/>
+                                <span asp-validation-for="UploadDocument.FrontImage" class="text-danger"></span>
+                                <div class="preview-box">
+                                    <img id="frontPreview" src="~/img/default.png" alt="Vista previa del anverso" class="preview-image" />
+                                </div>
+                            </div>
+
+                            <!-- ✅ Foto Trasera (se oculta para pasaporte) -->
+                            <div class="col-md-6 text-center" id="backImageGroup">
+                                <label>Subir foto del reverso:</label>
+                                <input type="file" asp-for="UploadDocument.BackImage" class="form-control" accept="image/*" onchange="previewImage(this, 'backPreview')" required />
+                                <span asp-validation-for="UploadDocument.BackImage" class="text-danger"></span>
+                                <div class="preview-box">
+                                    <img id="backPreview" src="~/img/default.png" alt="Vista previa del reverso" class="preview-image" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Subir Documento</button>
+                </form>
+
+                <!-- ✅ Estilos -->
+                <style>
+                    .preview-box {
+                        width: 100%;
+                        height: 200px;
+                        border: 1px dashed #ccc;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        margin-top: 10px;
+                    }
+
+                    .preview-image {
+                        max-width: 100%;
+                        max-height: 100%;
+                    }
+                </style>
+
+                <!-- ✅ Scripts -->
+                <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        // ✅ Cargar CustomerId cuando se abre la pestaña
+                        document.getElementById("subir-documentos-tab").addEventListener("click", function () {
+                            fetch('/Account/GetCustomerId')
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        document.getElementById("customerId").value = data.customerId;
+                                        console.log("✅ CustomerId activado:", data.customerId);
+                                    } else {
+                                        console.error("❌ Error al obtener CustomerId:", data.message);
+                                    }
+                                })
+                                .catch(error => console.error("❌ Error en la solicitud AJAX:", error));
+                        });
+
+                        // ✅ Mostrar/Ocultar los componentes según el tipo de documento seleccionado
+                        document.getElementById("documentType").addEventListener("change", function () {
+                            let docType = this.value;
+                            let documentUploadSection = document.getElementById("documentUploadSection");
+                            let frontImageGroup = document.getElementById("frontImageGroup");
+                            let backImageGroup = document.getElementById("backImageGroup");
+
+                            if (docType === "") {
+                                documentUploadSection.style.display = "none"; // Ocultar todo si no se ha seleccionado un tipo
+                            } else {
+                                documentUploadSection.style.display = "block"; // Mostrar la sección si hay un documento seleccionado
+
+                                if (docType === "Pasaporte") {
+                                    frontImageGroup.style.display = "block"; // Mostrar solo anverso
+                                    backImageGroup.style.display = "none"; // Ocultar reverso
+                                } else {
+                                    frontImageGroup.style.display = "block"; // Mostrar anverso
+                                    backImageGroup.style.display = "block"; // Mostrar reverso
+                                }
+                            }
+                        });
+                    });
+
+                    // ✅ Función para previsualizar imágenes
+                    function previewImage(input, previewId) {
+                        let file = input.files[0];
+                        if (file) {
+                            let reader = new FileReader();
+                            reader.onload = function (e) {
+                                document.getElementById(previewId).src = e.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    }
                 </script>
 
             </div>

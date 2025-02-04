@@ -3,6 +3,8 @@ using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration; // Para ConfigurationBuilder
+using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
+
 
 namespace CryptoApp.Models;
 
@@ -55,6 +57,10 @@ public partial class CryptoDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder
+            .UseCollation("utf8mb4_0900_ai_ci")
+            .HasCharSet("utf8mb4");
+
         modelBuilder.Entity<Customer>(entity =>
         {
             entity.HasKey(e => e.IdCustomer).HasName("PRIMARY");
@@ -93,15 +99,15 @@ public partial class CryptoDbContext : DbContext
                 .HasColumnName("city");
             entity.Property(e => e.ClPais).HasColumnName("cl_pais");
             entity.Property(e => e.Email)
-                .HasMaxLength(45)
+                .HasMaxLength(70)
                 .HasColumnName("email");
             entity.Property(e => e.EmailValidated)
                 .HasDefaultValueSql("'0'")
                 .HasColumnName("email_validated");
-            entity.Property(e => e.FailedLoginAttempts).HasColumnName("failed_login_attempts");
-            entity.Property(e => e.FechaNacimiento)
-                .HasColumnType("date")
-                .HasColumnName("fecha_nacimiento");
+            entity.Property(e => e.FailedLoginAttempts)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("failed_login_attempts");
+            entity.Property(e => e.FechaNacimiento).HasColumnName("fecha_nacimiento");
             entity.Property(e => e.IdEstado).HasColumnName("id_estado");
             entity.Property(e => e.IdParent).HasColumnName("id_parent");
             entity.Property(e => e.LockedUp)
@@ -110,11 +116,9 @@ public partial class CryptoDbContext : DbContext
             entity.Property(e => e.Nombre)
                 .HasMaxLength(45)
                 .HasColumnName("nombre");
-            entity.Property(e => e.PasswdLogin)
-                .HasMaxLength(45)
-                .HasColumnName("passwd_login");
+            entity.Property(e => e.PasswdLogin).HasColumnName("passwd_login");
             entity.Property(e => e.PasswdWithdrawal)
-                .HasMaxLength(45)
+                .HasMaxLength(255)
                 .HasColumnName("passwd_withdrawal");
             entity.Property(e => e.Phone)
                 .HasMaxLength(45)
@@ -143,11 +147,14 @@ public partial class CryptoDbContext : DbContext
                 .HasMaxLength(45)
                 .HasColumnName("nombre");
             entity.Property(e => e.Porce)
-                .HasPrecision(5)
+                .HasPrecision(5, 2)
                 .HasColumnName("porce");
             entity.Property(e => e.Relacion)
                 .HasMaxLength(45)
                 .HasColumnName("relacion");
+            entity.Property(e => e.Tel)
+                .HasMaxLength(45)
+                .HasColumnName("tel");
         });
 
         modelBuilder.Entity<CustomerPic>(entity =>
@@ -160,9 +167,12 @@ public partial class CryptoDbContext : DbContext
 
             entity.Property(e => e.IdcustomerPic).HasColumnName("idcustomer_pic");
             entity.Property(e => e.IdCustomer).HasColumnName("id_customer");
-            entity.Property(e => e.Picture)
+            entity.Property(e => e.PictureBack)
                 .HasColumnType("mediumblob")
-                .HasColumnName("picture");
+                .HasColumnName("picture_back");
+            entity.Property(e => e.PictureFront)
+                .HasColumnType("mediumblob")
+                .HasColumnName("picture_front");
             entity.Property(e => e.PictureName)
                 .HasMaxLength(255)
                 .HasColumnName("picture_name");
@@ -175,7 +185,10 @@ public partial class CryptoDbContext : DbContext
         {
             entity.HasKey(e => e.IdCustomerQrecovery).HasName("PRIMARY");
 
-            entity.ToTable("customer_qrecovery");
+            entity
+                .ToTable("customer_qrecovery")
+                .HasCharSet("utf8mb3")
+                .UseCollation("utf8mb3_general_ci");
 
             entity.Property(e => e.IdCustomerQrecovery).HasColumnName("id_customer_qrecovery");
             entity.Property(e => e.Question)
@@ -187,7 +200,10 @@ public partial class CryptoDbContext : DbContext
         {
             entity.HasKey(e => e.IdCustomerQuestions).HasName("PRIMARY");
 
-            entity.ToTable("customer_questions");
+            entity
+                .ToTable("customer_questions")
+                .HasCharSet("utf8mb3")
+                .UseCollation("utf8mb3_general_ci");
 
             entity.HasIndex(e => e.IdCustomer, "id_customer");
 
@@ -203,12 +219,12 @@ public partial class CryptoDbContext : DbContext
 
             entity.HasOne(d => d.IdCustomerNavigation).WithMany(p => p.CustomerQuestions)
                 .HasForeignKey(d => d.IdCustomer)
-                .OnDelete(DeleteBehavior.Restrict)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("customer_questions_ibfk_1");
 
             entity.HasOne(d => d.IdQuestionNavigation).WithMany(p => p.CustomerQuestions)
                 .HasForeignKey(d => d.IdQuestion)
-                .OnDelete(DeleteBehavior.Restrict)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("customer_questions_ibfk_2");
         });
 
@@ -228,7 +244,10 @@ public partial class CryptoDbContext : DbContext
         {
             entity.HasKey(e => e.IdEstados).HasName("PRIMARY");
 
-            entity.ToTable("estados");
+            entity
+                .ToTable("estados")
+                .HasCharSet("latin1")
+                .UseCollation("latin1_swedish_ci");
 
             entity.HasIndex(e => e.CountryCode, "CountryCode");
 
@@ -253,7 +272,10 @@ public partial class CryptoDbContext : DbContext
         {
             entity.HasKey(e => e.ClPais).HasName("PRIMARY");
 
-            entity.ToTable("paises");
+            entity
+                .ToTable("paises")
+                .HasCharSet("utf8mb3")
+                .UseCollation("utf8mb3_general_ci");
 
             entity.HasIndex(e => e.Pais, "PAIS");
 

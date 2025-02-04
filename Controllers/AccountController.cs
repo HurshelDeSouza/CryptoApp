@@ -295,8 +295,6 @@ namespace CryptoApp.Controllers
             return View();
         }
 
-        
-
         [HttpGet]
         public IActionResult Login()
         {
@@ -439,12 +437,12 @@ namespace CryptoApp.Controllers
 
             return RedirectToAction("Login", "Account");
         }
-       /* [HttpPost]
-        public async Task<IActionResult> Logout()
-        {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Login");
-        }*/
+        /* [HttpPost]
+         public async Task<IActionResult> Logout()
+         {
+             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+             return RedirectToAction("Login");
+         }*/
 
         [HttpGet("Account/SecurityQuestions")]
         public async Task<IActionResult> SecurityQuestions(string token)
@@ -695,8 +693,6 @@ namespace CryptoApp.Controllers
             });
         }
 
-
-
         [HttpPost]
         public async Task<IActionResult> UpdateSecurityQuestions(SecurityQuestionsViewModel model)
         {
@@ -778,8 +774,6 @@ namespace CryptoApp.Controllers
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { SecurityQuestions = model });
             }
         }
-
-
 
         [HttpGet]
         public IActionResult ForgotPasswordConfirmation()
@@ -893,81 +887,93 @@ namespace CryptoApp.Controllers
 
         public IActionResult UserProfile()
         {
-            var model = new MultiTabViewModel();
-            return View(model);
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var customer = _context.Customers.FirstOrDefault(c => c.IdCustomer == int.Parse(userId));
+            if (customer == null)
+            {
+                return NotFound("No se encontró el usuario.");
+            }
+
+            var model = new MultiTabViewModel
+            {
+                UploadDocument = new UploadDocumentViewModel
+                {
+                    CustomerId = customer.IdCustomer // 🔹 Se asegura de que esté disponible en la vista
+                }
+            };
+
+            return View("~/Views/Crypto/UserProfile.cshtml", model);
+        }
+
+        [HttpGet]
+        public IActionResult GetCustomerId()
+        {
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
+            {
+                return Json(new { success = false, message = "Usuario no autenticado." });
+            }
+
+            return Json(new { success = true, customerId });
         }
 
 
         [HttpPost]
-        public async Task<IActionResult> ChangePassword(MultiTabViewModel model)
+        public async Task<IActionResult> UploadDocument([Bind(Prefix = "UploadDocument")] UploadDocumentViewModel model)
         {
-            if (model.ChangePassword == null)
+            Console.WriteLine("📤 Intentando subir documento...");
+
+            if (!ModelState.IsValid)
             {
-                // ModelState.AddModelError("", "Datos de cambio de contraseña inválidos.");
-                //return View("~/Views/Crypto/UserProfile.cshtml", model);
-                return Json(new { success = false, message = "Datos de cambio de contraseña inválidos." });
+                Console.WriteLine("❌ ModelState inválido.");
+                foreach (var error in ModelState)
+                {
+                    Console.WriteLine($"Campo: {error.Key}, Error: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
+                }
+                return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { UploadDocument = model });
             }
 
-            // Obtener el ID del usuario desde la sesión
-            var userId = HttpContext.Session.GetString("UserId");
-            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
-            {
-                //TempData["ErrorMessage"] = "No se pudo autenticar al usuario.";
-                // return RedirectToAction("Login", "Account");
-                return Json(new { success = false, message = "No se pudo autenticar al usuario." });
-            }
+            Console.WriteLine($"✅ CustomerId recibido: {model.CustomerId}");
+            Console.WriteLine($"✅ Tipo de documento: {model.DocumentType}");
+            Console.WriteLine($"✅ Imagen frontal recibida: {model.FrontImage?.FileName}");
 
-            // Buscar al usuario en la base de datos
-            var customer = await _context.Customers.FindAsync(customerId);
+            var customer = await _context.Customers.FindAsync(model.CustomerId);
             if (customer == null)
             {
-                //TempData["ErrorMessage"] = "Usuario no encontrado.";
-                //return RedirectToAction("Login", "Account");
-                return Json(new { success = false, message = "Usuario no encontrado." });
+                Console.WriteLine("❌ No se encontró el usuario.");
+                ModelState.AddModelError("", "No se encontró el usuario.");
+                return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { UploadDocument = model });
             }
 
-            // Verificar la contraseña actual
-            if (!BCrypt.Net.BCrypt.Verify(model.ChangePassword.CurrentPassword, customer.PasswdLogin))
+            var customerPic = new CustomerPic
             {
-                // ModelState.AddModelError("ChangePassword.CurrentPassword", "La contraseña actual es incorrecta.");
-                // return View("~/Views/Crypto/UserProfile.cshtml", model);
-                return Json(new { success = false, message = "La contraseña actual es incorrecta." });
-            }
+                IdCustomer = model.CustomerId,
+                Type = model.DocumentType,
+                PictureFront = await ConvertToBytes(model.FrontImage),
+                PictureBack = model.DocumentType == "Pasaporte" ? null : await ConvertToBytes(model.BackImage)
+            };
 
-            // 🚨 Evitar que la nueva contraseña sea la misma que la actual
-            if (BCrypt.Net.BCrypt.Verify(model.ChangePassword.NewPassword, customer.PasswdLogin))
-            {
-                //ModelState.AddModelError("ChangePassword.NewPassword", "No puedes usar la misma contraseña actual.");
-                // return View("~/Views/Crypto/UserProfile.cshtml", model);
-                return Json(new { success = false, message = "Debes utilizar una contraseña diferente a la actual." });
-            }
-
-            // Validar nueva contraseña
-            if (model.ChangePassword.NewPassword.Length < 8)
-            {
-                //ModelState.AddModelError("ChangePassword.NewPassword", "La nueva contraseña debe tener al menos 8 caracteres.");
-                // return View("~/Views/Crypto/UserProfile.cshtml", model);
-                return Json(new { success = false, message = "La nueva contraseña debe tener al menos 8 caracteres." });
-            }
-
-            if (model.ChangePassword.NewPassword != model.ChangePassword.ConfirmPassword)
-            {
-                // ModelState.AddModelError("ChangePassword.ConfirmPassword", "Las contraseñas no coinciden.");
-                //  return View("~/Views/Crypto/UserProfile.cshtml", model);
-                return Json(new { success = false, message = "Las contraseñas no coinciden." });
-            }
-            // Actualizar la contraseña
-            customer.PasswdLogin = BCrypt.Net.BCrypt.HashPassword(model.ChangePassword.NewPassword);
+            _context.CustomerPics.Add(customerPic);
             await _context.SaveChangesAsync();
-            return Json(new { success = true, message = "¡Tu contraseña se ha actualizado con éxito!" });
+
+            Console.WriteLine("✅ Documento guardado en la base de datos.");
+            TempData["Success"] = "Documento subido correctamente.";
+            return RedirectToAction("UserProfile", "Crypto");
         }
 
 
-
-        //TempData["SuccessMessage"] = "¡Tu contraseña se ha actualizado con éxito!";
-        // return RedirectToAction("UserProfile", "Crypto");
+        // Método para convertir imágenes a bytes
+        private async Task<byte[]> ConvertToBytes(IFormFile file)
+        {
+            if (file == null) return null;
+            using var memoryStream = new MemoryStream();
+            await file.CopyToAsync(memoryStream);
+            return memoryStream.ToArray();
+        }
     }
-
-
-
 }
