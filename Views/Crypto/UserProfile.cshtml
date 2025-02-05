@@ -12,6 +12,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil del Usuario</title>
     <!--<link rel="stylesheet" href="/css/bootstrap.min.css">-->
+    <!-- ✅ Estilos -->
+    <style>
+        .preview-box {
+            width: 200px; /* Tamaño fijo */
+            height: 200px;
+            border: 1px dashed #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-color: #f8f8f8; /* Fondo gris claro */
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* 🔹 Muestra la imagen completa sin recortar */
+            border-radius: 0; /* 🔹 Mantiene el cuadrado */
+        }
+    </style>
 
 </head>
 <body>
@@ -35,6 +55,8 @@
             <li class="nav-item">
                 <a class="nav-link" id="kyc-tab" data-bs-toggle="tab" href="#kyc" role="tab">KYC</a>
             </li>
+
+            
             <li class="nav-item">
                 <!-- <a class="nav-link" id="direct-access-tab" data-bs-toggle="tab" href="#direct-access" role="tab">Acceso Directo</a> -->
             </li>
@@ -475,8 +497,7 @@
 
             <!-- DOCUMENT -->
             <div class="tab-pane fade" id="subir-documentos" role="tabpanel">
-                <h5>Documentos</h5>
-
+             
                 @if (!ViewData.ModelState.IsValid)
                 {
                     <div class="alert alert-danger">
@@ -489,26 +510,59 @@
                     </div>
                 }
 
-                <form asp-action="UploadDocument" asp-controller="Account" method="post" enctype="multipart/form-data">
+               <form asp-action="UploadDocument" asp-controller="Account" method="post" enctype="multipart/form-data">
                     <!-- ✅ CustomerId -->
                     <input type="hidden" id="customerId" name="UploadDocument.CustomerId" />
 
-                    
+                <div id="wizardContainer">
+                    <!-- Botón para iniciar el wizard -->
+                    <button id="startWizardBtn" class="btn btn-primary">Agregar Documento</button>
 
-                    <div class="form-group">
-                        <!--<label>Tipo de Documento</label>-->
-                        <select id="documentType" asp-for="UploadDocument.DocumentType" class="form-control" required>
-                            <option value="">Seleccione un documento</option>
-                            <option value="Pasaporte">Pasaporte</option>
-                            <option value="Licencia">Licencia de Conducir</option>
-                            <option value="ID">Identificación Oficial</option>
-                        </select>
-                        <span asp-validation-for="UploadDocument.DocumentType" class="text-danger"></span>
+                    <!-- Paso 1: Selección de Tipo de Documento -->
+                    <div id="step1" class="wizard-step" style="display: none;">
+                        <h5>Seleccionar Tipo de Documento</h5>
+                        <div class="form-group">
+                            <label>Tipo de Documento</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="docPasaporte" name="UploadDocument.DocumentType" value="Pasaporte" required>
+                                <label class="form-check-label" for="docPasaporte">Pasaporte</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="docLicencia" name="UploadDocument.DocumentType" value="Licencia" required>
+                                <label class="form-check-label" for="docLicencia">Licencia de Conducir</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="docID" name="UploadDocument.DocumentType" value="ID" required>
+                                <label class="form-check-label" for="docID">Identificación Oficial</label>
+                            </div>
+                            <span asp-validation-for="UploadDocument.DocumentType" class="text-danger"></span>
+                        </div>
+
+                        <button class="btn btn-secondary" id="backToStart" type="button">Atrás</button>
+                        <button class="btn btn-success" id="nextToStep2" type="button">Siguiente</button>
+
                     </div>
 
-                    <!-- ✅ Sección de carga de documentos -->
-                    <div id="documentUploadSection" style="display: none;">
-                        <!-- Oculto inicialmente -->
+                    <!-- Paso 2: Selección de Método -->
+                    <div id="step2" class="wizard-step" style="display: none;">
+                        <h5>Seleccionar Método</h5>
+                        <div class="form-group">
+                            <label>¿Cómo deseas subir el documento?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="uploadFile" name="UploadMethod" value="archivo" required>
+                                <label class="form-check-label" for="uploadFile">Subir documento</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="useCamera" name="UploadMethod" value="camara" required>
+                                <label class="form-check-label" for="useCamera">Tomar foto con cámara</label>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" id="backToStep1" type="button">Atrás</button>
+                        <button class="btn btn-success" id="confirmUploadMethod" type="button">Siguiente</button>
+                    </div>
+
+                    <!-- Paso 3A: Subir Documento -->
+                    <div id="uploadSection" class="wizard-step" style="display: none;">
                         <div class="row">
                             <!-- ✅ Subir Foto del Anverso -->
                             <div class="col-md-6 text-center" id="frontImageGroup">
@@ -523,55 +577,48 @@
                             <!-- ✅ Foto Trasera (se oculta para pasaporte) -->
                             <div class="col-md-6 text-center" id="backImageGroup">
                                 <label>Subir foto del reverso:</label>
-                                <input type="file" asp-for="UploadDocument.BackImage" class="form-control" accept="image/*" onchange="previewImage(this, 'backPreview')"  />
+                                <input type="file" asp-for="UploadDocument.BackImage" class="form-control" accept="image/*" onchange="previewImage(this, 'backPreview')" />
                                 <span asp-validation-for="UploadDocument.BackImage" class="text-danger"></span>
                                 <div class="preview-box">
                                     <img id="backPreview" src="~/img/default.png" alt="Vista previa del reverso" />
                                 </div>
                             </div>
                         </div>
+                        <button class="btn btn-secondary" id="backToStep2FromUploadSection" type="button">Atrás</button>
+                        <button type="submit" class="btn btn-primary">Subir Documento</button>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Subir Documento</button>
+                    <!-- Paso 3B: Tomar Foto con la Cámara -->
+                    <div id="cameraSection" class="wizard-step" style="display: none;">
+                        <h5>Tomar Foto</h5>
+                        <video id="video" width="300" height="200" autoplay></video>
+                        <button class="btn btn-danger mt-3" id="captureBtn">Capturar Foto</button>
+                        <canvas id="canvas" width="300" height="200" style="display:none;"></canvas>
+                        <img id="capturedImage" style="display:none;">
+                        <button class="btn btn-secondary" id="backToStep2FromCameraSection" type="button">Atrás</button>
+                        <button type="submit" class="btn btn-primary">Subir Foto</button>
+                    </div>
+                </div>
+                
                 </form>
+              
+            </div>
 
-                <!-- ✅ Estilos -->
-                <style>
-                    .preview-box {
-                        width: 200px; /* Tamaño fijo */
-                        height: 200px;
-                        border: 1px dashed #ccc;
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        overflow: hidden;
-                        background-color: #f8f8f8; /* Fondo gris claro */
-                    }
+            <!-- KYC -->
+            <div class="tab-pane fade" id="kyc" role="tabpanel">
+                <h5>KYC</h5>
 
-                    .preview-image {
-                        max-width: 100%;
-                        max-height: 100%;
-                        object-fit: contain; /* 🔹 Muestra la imagen completa sin recortar */
-                        border-radius: 0; /* 🔹 Mantiene el cuadrado */
-                    }
-                </style>
+            </div>
 
-                <script>
-                    function previewImage(input, previewId) {
-                        let file = input.files[0]; // Obtener el archivo
-                        if (file) {
-                            let reader = new FileReader();
-                            reader.onload = function (e) {
-                                document.getElementById(previewId).src = e.target.result; // Asignar la imagen
-                            };
-                            reader.readAsDataURL(file);
-                        }
-                    }
-                </script>
+            
+            <!-- ✅ Scripts para manejar el Wizard -->
+        </div>
+    </div>
+    <script>
 
-                <!-- ✅ Scripts -->
-                <script>
-                    document.addEventListener("DOMContentLoaded", function () {
+        
+
+            document.addEventListener("DOMContentLoaded", function () {
                         // ✅ Cargar CustomerId cuando se abre la pestaña
                         document.getElementById("subir-documentos-tab").addEventListener("click", function () {
                             fetch('/Account/GetCustomerId')
@@ -587,34 +634,17 @@
                                 .catch(error => console.error("❌ Error en la solicitud AJAX:", error));
                         });
 
-                        // ✅ Mostrar/Ocultar los componentes según el tipo de documento seleccionado
-                        document.getElementById("documentType").addEventListener("change", function () {
-                            let docType = this.value;
-                            let documentUploadSection = document.getElementById("documentUploadSection");
-                            let frontImageGroup = document.getElementById("frontImageGroup");
-                            let backImageGroup = document.getElementById("backImageGroup");
-                            let backImageInput = document.querySelector("#backImageGroup input");
+                            
 
-                            if (docType === "") {
-                                documentUploadSection.style.display = "none"; // Ocultar todo si no se ha seleccionado un tipo
-                            } else {
-                                documentUploadSection.style.display = "block"; // Mostrar la sección si hay un documento seleccionado
-
-                                if (docType === "Pasaporte") {
-                                    frontImageGroup.style.display = "block"; // Mostrar solo anverso
-                                    backImageGroup.style.display = "none"; // Ocultar reverso
-                                     backImageInput.removeAttribute("required"); // ❌ Quitar "required" en Pasaporte
-                                } else {
-                                    frontImageGroup.style.display = "block"; // Mostrar anverso
-                                    backImageGroup.style.display = "block"; // Mostrar reverso
-                                    backImageInput.setAttribute("required", "required"); // ✅ Agregar "required" solo cuando no es Pasaporte
-                                }
-                            }
-                        });
+              
+                        
                     });
+                    
 
-                    // ✅ Función para previsualizar imágenes
-                    function previewImage(input, previewId) {
+
+
+                      // ✅ Función para previsualizar imágenes
+      function previewImage(input, previewId) {
                         let file = input.files[0];
                         if (file) {
                             let reader = new FileReader();
@@ -623,17 +653,139 @@
                             };
                             reader.readAsDataURL(file);
                         }
-                    }
-                </script>
+        }
 
-            </div>
+        document.addEventListener("DOMContentLoaded", function () {
 
-            <!-- KYC -->
-            <div class="tab-pane fade" id="kyc" role="tabpanel">
-                <h5>KYC</h5>
-               
-            </div>
-        </div>
-    </div>
+              function checkOptionDocument() {
+                                let docType = this.value;
+                                let frontImageGroup = document.getElementById("frontImageGroup");
+                                let backImageGroup = document.getElementById("backImageGroup");
+                                let backImageInput = document.querySelector("#backImageGroup input");
+
+                                if (docType === "") {
+                                       frontImageGroup.style.display = "none"; // Mostrar solo anverso
+                                       backImageGroup.style.display = "none"; // Ocultar reverso
+                                     } else {
+
+                                    if (docType === "Pasaporte") {
+                                        frontImageGroup.style.display = "block"; // Mostrar solo anverso
+                                        backImageGroup.style.display = "none"; // Ocultar reverso
+                                         backImageInput.removeAttribute("required"); // ❌ Quitar "required" en Pasaporte
+                                    } else {
+                                        frontImageGroup.style.display = "block"; // Mostrar anverso
+                                        backImageGroup.style.display = "block"; // Mostrar reverso
+                                        backImageInput.setAttribute("required", "required"); // ✅ Agregar "required" solo cuando no es Pasaporte
+                                    }
+                                }
+                            }
+
+                   document.getElementById("docPasaporte").addEventListener("change",checkOptionDocument);
+                   document.getElementById("docLicencia").addEventListener("change",checkOptionDocument);
+                   document.getElementById("docID").addEventListener("change",checkOptionDocument);
+
+
+
+
+
+
+            let step1 = document.getElementById("step1");
+            let step2 = document.getElementById("step2");
+            let uploadSection = document.getElementById("uploadSection");
+            let cameraSection = document.getElementById("cameraSection");
+
+            // Mostrar el wizard cuando se hace clic en el botón
+            document.getElementById("startWizardBtn").addEventListener("click", function () {
+                      
+                          this.style.display = "none";
+                          step1.style.display = "block";
+                    
+            });
+
+            // Ir a paso 2
+            document.getElementById("nextToStep2").addEventListener("click", function () {
+
+                   const  pasaporte = document.getElementById("docPasaporte");
+                   const licencia =  document.getElementById("docLicencia");
+                   const ID = document.getElementById("docID");
+
+                     if(pasaporte.checked || licencia.checked || ID.checked ){
+                                step1.style.display = "none";
+                  step2.style.display = "block";
+                           }
+                
+             
+            });
+
+            // Volver al inicio
+            document.getElementById("backToStart").addEventListener("click", function () {
+                step1.style.display = "none";
+                document.getElementById("startWizardBtn").style.display = "block";
+            });
+
+            // Volver a paso 1
+            document.getElementById("backToStep1").addEventListener("click", function () {
+                step2.style.display = "none";
+                step1.style.display = "block";
+            });
+
+
+            // Volver a paso 2
+            document.getElementById("backToStep2FromUploadSection").addEventListener("click", function () {
+                step1.style.display = "none";
+                step2.style.display = "block";
+                uploadSection.style.display = "none";
+                cameraSection.style.display = "none";
+            });
+
+            document.getElementById("backToStep2FromCameraSection").addEventListener("click", function () {
+                step1.style.display = "none";
+                step2.style.display = "block";
+                uploadSection.style.display = "none";
+                cameraSection.style.display = "none";
+            });
+
+
+            // Confirmar método de carga
+            document.getElementById("confirmUploadMethod").addEventListener("click", function () {
+                
+                const option =  document.querySelector('input[name="UploadMethod"]:checked');
+                if( option === null) return;
+
+                let selectedMethod = option.value;
+                step2.style.display = "none";
+
+                if (selectedMethod === "archivo") {
+                    uploadSection.style.display = "block";
+                } else if (selectedMethod === "camara") {
+                    cameraSection.style.display = "block";
+                    startCamera();
+                }
+            });
+
+            // Iniciar la cámara
+            function startCamera() {
+                let video = document.getElementById("video");
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(stream => {
+                        video.srcObject = stream;
+                    })
+                    .catch(error => {
+                        console.error("❌ No se pudo acceder a la cámara:", error);
+                    });
+            }
+
+            // Capturar imagen de la cámara
+            document.getElementById("captureBtn").addEventListener("click", function () {
+                let canvas = document.getElementById("canvas");
+                let video = document.getElementById("video");
+                let img = document.getElementById("capturedImage");
+
+                canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+                img.src = canvas.toDataURL("image/png");
+                img.style.display = "block";
+            });
+        });
+    </script>
 </body>
 </html>
