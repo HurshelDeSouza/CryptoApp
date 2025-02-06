@@ -510,10 +510,7 @@
                     </div>
                 }
 
-               <form asp-action="UploadDocument" asp-controller="Account" method="post" enctype="multipart/form-data">
-                    <!-- ✅ CustomerId -->
-                    <input type="hidden" id="customerId" name="UploadDocument.CustomerId" />
-
+               
                 <div id="wizardContainer">
                     <!-- Botón para iniciar el wizard -->
                     <button id="startWizardBtn" class="btn btn-primary">Agregar Documento</button>
@@ -562,7 +559,12 @@
                     </div>
 
                     <!-- Paso 3A: Subir Documento -->
-                    <div id="uploadSection" class="wizard-step" style="display: none;">
+                    <form asp-action="UploadDocument" asp-controller="Account" method="post" enctype="multipart/form-data">
+                    <!-- ✅ CustomerId -->
+                        <input type="hidden" id="customerIdDocument" name="UploadDocument.CustomerId" />
+                        <input hidden id="tipoDocument" name="UploadDocument.DocumentType">
+
+                        <div id="uploadSection" class="wizard-step" style="display: none;">
                         <div class="row">
                             <!-- ✅ Subir Foto del Anverso -->
                             <div class="col-md-6 text-center" id="frontImageGroup">
@@ -587,20 +589,41 @@
                         <button class="btn btn-secondary" id="backToStep2FromUploadSection" type="button">Atrás</button>
                         <button type="submit" class="btn btn-primary">Subir Documento</button>
                     </div>
+                    </form>
 
                     <!-- Paso 3B: Tomar Foto con la Cámara -->
-                    <div id="cameraSection" class="wizard-step" style="display: none;">
+                    <form asp-action="UploadDocument" asp-controller="Account" method="post" enctype="multipart/form-data">
+                    <!-- ✅ CustomerId -->
+                        <input type="hidden" id="customerIdCamera" name="UploadDocument.CustomerId" />
+                        <input hidden  id="tipoCamera" name="UploadDocument.DocumentType">
+
+                        <div id="cameraSection" class="wizard-step" style="display: none;">
                         <h5>Tomar Foto</h5>
+                        
                         <video id="video" width="300" height="200" autoplay></video>
-                        <button class="btn btn-danger mt-3" id="captureBtn">Capturar Foto</button>
-                        <canvas id="canvas" width="300" height="200" style="display:none;"></canvas>
-                        <img id="capturedImage" style="display:none;">
+                       <div id="captureGroupCameraFront">
+                                <button class="btn btn-danger mt-3" id="captureBtnFront">Capturar Foto Frontal</button>
+                                <canvas id="canvasFront" width="300" height="200" style="display:none;"></canvas>
+                                <img id="capturedImageFront" style="display:none;">
+                                <input id="captureInputFront" hidden type="file" asp-for="UploadDocument.FrontImage" accept="image/*" required />
+
+                        </div>
+                        <div id="captureGroupCameraBack">
+                                <button class="btn btn-danger mt-3" id="captureBtnBack">Capturar Foto Trasera</button>
+                                <canvas id="canvasBack" width="300" height="200" style="display:none;"></canvas>
+                                <img id="capturedImageBack" style="display:none;">
+                                <input id="captureInputBack" hidden type="file" asp-for="UploadDocument.BackImage" accept="image/*" required />
+
+                        </div>
+
+                       
+
                         <button class="btn btn-secondary" id="backToStep2FromCameraSection" type="button">Atrás</button>
                         <button type="submit" class="btn btn-primary">Subir Foto</button>
                     </div>
+                    </form>
                 </div>
                 
-                </form>
               
             </div>
 
@@ -625,7 +648,9 @@
                                 .then(response => response.json())
                                 .then(data => {
                                     if (data.success) {
-                                        document.getElementById("customerId").value = data.customerId;
+                                        document.getElementById("customerIdDocument").value = data.customerId;
+                                        document.getElementById("customerIdCamera").value = data.customerId;
+
                                         console.log("✅ CustomerId activado:", data.customerId);
                                     } else {
                                         console.error("❌ Error al obtener CustomerId:", data.message);
@@ -658,25 +683,42 @@
         document.addEventListener("DOMContentLoaded", function () {
 
               function checkOptionDocument() {
+
+                               document.getElementById("tipoCamera").value = this.value;
+                               document.getElementById("tipoDocument").value = this.value;
+
+
                                 let docType = this.value;
                                 let frontImageGroup = document.getElementById("frontImageGroup");
                                 let backImageGroup = document.getElementById("backImageGroup");
                                 let backImageInput = document.querySelector("#backImageGroup input");
 
-                                if (docType === "") {
+                                let captureGroupCameraFront = document.getElementById("captureGroupCameraFront");
+                                let captureGroupCameraBack = document.getElementById("captureGroupCameraBack");
+
+
+                                  if (docType === "") {
                                        frontImageGroup.style.display = "none"; // Mostrar solo anverso
                                        backImageGroup.style.display = "none"; // Ocultar reverso
+                                       captureGroupCameraFront.style.display = "none";
+                                       captureGroupCameraBack.style.display = "none";
                                      } else {
 
                                     if (docType === "Pasaporte") {
                                         frontImageGroup.style.display = "block"; // Mostrar solo anverso
                                         backImageGroup.style.display = "none"; // Ocultar reverso
-                                         backImageInput.removeAttribute("required"); // ❌ Quitar "required" en Pasaporte
-                                    } else {
+                                        backImageInput.removeAttribute("required"); // ❌ Quitar "required" en Pasaporte
+                                        captureGroupCameraFront.style.display = "block";
+                                        captureGroupCameraBack.style.display = "none";
+
+                                      } else {
                                         frontImageGroup.style.display = "block"; // Mostrar anverso
                                         backImageGroup.style.display = "block"; // Mostrar reverso
                                         backImageInput.setAttribute("required", "required"); // ✅ Agregar "required" solo cuando no es Pasaporte
-                                    }
+                                        captureGroupCameraFront.style.display = "block";
+                                        captureGroupCameraBack.style.display = "block";
+
+                                      }
                                 }
                             }
 
@@ -776,15 +818,56 @@
             }
 
             // Capturar imagen de la cámara
-            document.getElementById("captureBtn").addEventListener("click", function () {
-                let canvas = document.getElementById("canvas");
+            document.getElementById("captureBtnFront").addEventListener("click", function () {
+                let canvas = document.getElementById("canvasFront");
                 let video = document.getElementById("video");
-                let img = document.getElementById("capturedImage");
+                  let img = document.getElementById("capturedImageFront");
 
                 canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
                 img.src = canvas.toDataURL("image/png");
                 img.style.display = "block";
-            });
+
+             
+              // Convert Canvas to Blob
+              canvas.toBlob(function (blob) {
+                  let file = new File([blob], "captured_image_front.png", { type: "image/png" });
+
+                  // Use DataTransfer to put file into input[type="file"]
+                  let dataTransfer = new DataTransfer();
+                  dataTransfer.items.add(file);
+                  document.getElementById("captureInputFront").files = dataTransfer.files;
+              }, "image/png");
+
+
+              });
+
+
+              document.getElementById("captureBtnBack").addEventListener("click", function () {
+                  let canvas = document.getElementById("canvasBack");
+                  let video = document.getElementById("video");
+                    let img = document.getElementById("capturedImageBack");
+
+                  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+                  img.src = canvas.toDataURL("image/png");
+                  img.style.display = "block";
+
+
+                    // Convert Canvas to Blob
+                canvas.toBlob(function (blob) {
+                    let file = new File([blob], "captured_image_back.png", { type: "image/png" });
+
+                    // Use DataTransfer to put file into input[type="file"]
+                    let dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    document.getElementById("captureInputBack").files = dataTransfer.files;
+                }, "image/png");
+
+              });
+
+
+
+       
+
         });
     </script>
 </body>
