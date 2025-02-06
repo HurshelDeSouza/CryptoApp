@@ -572,7 +572,7 @@
                                 <input type="file" asp-for="UploadDocument.FrontImage" class="form-control" accept="image/*" onchange="previewImage(this, 'frontPreview')" required />
                                 <span asp-validation-for="UploadDocument.FrontImage" class="text-danger"></span>
                                 <div class="preview-box">
-                                    <img id="frontPreview" @*src="~/img/default.png"*@ alt="Vista previa del anverso" />
+                                        <img id="frontPreview" src="~/wwwroot/img/default.png" alt="Vista previa del anverso" />
                                 </div>
                             </div>
 
@@ -582,7 +582,7 @@
                                 <input type="file" asp-for="UploadDocument.BackImage" class="form-control" accept="image/*" onchange="previewImage(this, 'backPreview')" />
                                 <span asp-validation-for="UploadDocument.BackImage" class="text-danger"></span>
                                 <div class="preview-box">
-                                    <img id="backPreview" src="~/img/default.png" alt="Vista previa del reverso" />
+                                        <img id="backPreview" src="~/wwwroot/img/default.png" alt="Vista previa del reverso" />
                                 </div>
                             </div>
                         </div>
@@ -612,7 +612,7 @@
                                 <button class="btn btn-danger mt-3" id="captureBtnBack">Capturar Foto Trasera</button>
                                 <canvas id="canvasBack" width="300" height="200" style="display:none;"></canvas>
                                 <img id="capturedImageBack" style="display:none;">
-                                <input id="captureInputBack" hidden type="file" asp-for="UploadDocument.BackImage" accept="image/*" required />
+                                <input id="captureInputBack" hidden type="file" asp-for="UploadDocument.BackImage" accept="image/*" />
 
                         </div>
 
