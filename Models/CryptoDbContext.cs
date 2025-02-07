@@ -123,6 +123,9 @@ public partial class CryptoDbContext : DbContext
             entity.Property(e => e.Phone)
                 .HasMaxLength(45)
                 .HasColumnName("phone");
+            entity.Property(e => e.DocsValidated)
+                .HasDefaultValueSql("'0'")
+                .HasColumnName("docs_validated");
         });
 
         modelBuilder.Entity<CustomerBen>(entity =>
@@ -172,7 +175,7 @@ public partial class CryptoDbContext : DbContext
                 .HasColumnName("picture_back");
             entity.Property(e => e.PictureFront)
                 .HasColumnType("mediumblob")
-                .HasColumnName("picture_front");           
+                .HasColumnName("picture_front");
             entity.Property(e => e.Type)
                 .HasMaxLength(45)
                 .HasColumnName("type");

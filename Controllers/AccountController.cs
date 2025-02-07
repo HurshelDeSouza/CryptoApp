@@ -928,6 +928,7 @@ namespace CryptoApp.Controllers
         {
             Console.WriteLine("📤 Intentando subir documento...");
 
+            // 1. Validar el modelo
             if (!ModelState.IsValid)
             {
                 Console.WriteLine("❌ ModelState inválido.");
@@ -938,10 +939,12 @@ namespace CryptoApp.Controllers
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { UploadDocument = model });
             }
 
+            // 2. Mensajes en consola de depuración
             Console.WriteLine($"✅ CustomerId recibido: {model.CustomerId}");
             Console.WriteLine($"✅ Tipo de documento: {model.DocumentType}");
             Console.WriteLine($"✅ Imagen frontal recibida: {model.FrontImage?.FileName}");
 
+            // 3. Verificar si el customer existe
             var customer = await _context.Customers.FindAsync(model.CustomerId);
             if (customer == null)
             {
@@ -950,20 +953,59 @@ namespace CryptoApp.Controllers
                 return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel { UploadDocument = model });
             }
 
-            var customerPic = new CustomerPic
-            {
-                IdCustomer = model.CustomerId,
-                Type = model.DocumentType,
-                PictureFront = await ConvertToBytes(model.FrontImage),
-                PictureBack = model.DocumentType == "Pasaporte" ? null : await ConvertToBytes(model.BackImage)
-            };
+            // 4. Buscar si ya existe un registro para este IdCustomer (sin filtrar por Type)
+            var existingCustomerPic = await _context.CustomerPics
+                .FirstOrDefaultAsync(cp => cp.IdCustomer == model.CustomerId);
 
-            _context.CustomerPics.Add(customerPic);
+            if (existingCustomerPic == null)
+            {
+                // 4A. No existe => INSERT
+                var newCustomerPic = new CustomerPic
+                {
+                    // PK (idcustomer_pic) autoincrementado por la BD
+                    IdCustomer = model.CustomerId,
+                    // OJO: Si usas "type" solo para mostrar, lo asignas aquí:
+                    Type = model.DocumentType,
+                    PictureFront = await ConvertToBytes(model.FrontImage),
+                    PictureBack = (model.DocumentType == "Pasaporte")
+                                  ? null
+                                  : await ConvertToBytes(model.BackImage)
+                };
+
+                _context.CustomerPics.Add(newCustomerPic);
+                Console.WriteLine("✅ Documento guardado en la base de datos (INSERT).");
+            }
+            else
+            {
+                // 4B. Sí existe => UPDATE
+                // Se actualiza el registro con los nuevos datos,
+                // independientemente de si cambió Type o no
+                existingCustomerPic.Type = model.DocumentType;
+                existingCustomerPic.PictureFront = await ConvertToBytes(model.FrontImage);
+
+                if (model.DocumentType == "Pasaporte")
+                {
+                    existingCustomerPic.PictureBack = null;
+                }
+                else
+                {
+                    existingCustomerPic.PictureBack = await ConvertToBytes(model.BackImage);
+                }
+
+                // EF Core rastrea automáticamente los cambios
+                // _context.CustomerPics.Update(existingCustomerPic); // opcional
+                Console.WriteLine("✅ Documento existente actualizado en la base de datos (UPDATE).");
+            }
+
+            // 5. Guardar cambios
             await _context.SaveChangesAsync();
 
-            Console.WriteLine("✅ Documento guardado en la base de datos.");
-            TempData["Success"] = "Documento subido correctamente.";
-            return RedirectToAction("UserProfile", "Crypto");
+            // 6. Mensaje de éxito y retornar vista
+            TempData["Success"] = "Documento subido (o actualizado) correctamente.";
+            return View("~/Views/Crypto/UserProfile.cshtml", new MultiTabViewModel
+            {
+                UploadDocument = new UploadDocumentViewModel()
+            });
         }
 
 
