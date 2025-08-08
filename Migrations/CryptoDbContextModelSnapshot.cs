@@ -4,6 +4,7 @@ using CryptoApp.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -16,114 +17,122 @@ namespace CryptoApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .UseCollation("utf8mb4_0900_ai_ci")
                 .HasAnnotation("ProductVersion", "8.0.11")
-                .HasAnnotation("Relational:MaxIdentifierLength", 64);
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            MySqlModelBuilderExtensions.HasCharSet(modelBuilder, "utf8mb4");
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("CryptoApp.Models.Customer", b =>
                 {
                     b.Property<int>("IdCustomer")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_customer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdCustomer"));
 
                     b.Property<bool?>("AcceptPromoEmail")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("boolean")
                         .HasColumnName("accept_promo_email")
                         .HasDefaultValueSql("'0'");
 
-                    b.Property<sbyte>("Active")
+                    b.Property<bool>("Active")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("tinyint")
+                        .HasColumnType("boolean")
                         .HasColumnName("active")
                         .HasDefaultValueSql("'1'");
 
                     b.Property<string>("ApellidoMaterno")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("apellido_materno");
 
                     b.Property<string>("ApellidoPaterno")
                         .IsRequired()
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("apellido_paterno");
 
                     b.Property<DateTime?>("Arrival")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
                         .HasColumnName("arrival")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("City")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("city");
 
                     b.Property<int?>("ClPais")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("cl_pais");
+
+                    b.Property<bool?>("DocsValidated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasColumnName("docs_validated")
+                        .HasDefaultValueSql("'0'");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(70)
-                        .HasColumnType("varchar(70)")
+                        .HasColumnType("character varying(70)")
                         .HasColumnName("email");
 
                     b.Property<bool?>("EmailValidated")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("tinyint(1)")
+                        .HasColumnType("boolean")
                         .HasColumnName("email_validated")
                         .HasDefaultValueSql("'0'");
 
                     b.Property<int?>("FailedLoginAttempts")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("failed_login_attempts")
                         .HasDefaultValueSql("'0'");
 
                     b.Property<DateTime?>("FechaNacimiento")
-                        .HasColumnType("datetime(6)")
+                        .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_nacimiento");
 
                     b.Property<int?>("IdEstado")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_estado");
 
                     b.Property<int?>("IdParent")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_parent");
 
                     b.Property<DateTime?>("LockedUp")
-                        .HasColumnType("datetime")
+                        .HasColumnType("timestamp with time zone")
                         .HasColumnName("locked_up");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("nombre");
 
                     b.Property<string>("PasswdLogin")
-                        .HasColumnType("varchar(255)")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("passwd_login");
 
                     b.Property<string>("PasswdWithdrawal")
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("passwd_withdrawal");
 
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("phone");
 
                     b.HasKey("IdCustomer")
-                        .HasName("PRIMARY");
+                        .HasName("PK_customer");
 
                     b.HasIndex(new[] { "Email" }, "email")
                         .IsUnique();
@@ -145,47 +154,49 @@ namespace CryptoApp.Migrations
                 {
                     b.Property<int>("IdCb")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_cb");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdCb"));
 
                     b.Property<string>("ApeMat")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("ape_mat");
 
                     b.Property<string>("ApePat")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("ape_pat");
 
                     b.Property<string>("IdCustomer")
                         .IsRequired()
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("id_customer");
 
                     b.Property<string>("Nombre")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("nombre");
 
                     b.Property<decimal?>("Porce")
                         .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)")
+                        .HasColumnType("numeric(5,2)")
                         .HasColumnName("porce");
 
                     b.Property<string>("Relacion")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("relacion");
 
                     b.Property<string>("Tel")
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("tel");
 
                     b.HasKey("IdCb")
-                        .HasName("PRIMARY");
+                        .HasName("PK_customer_ben");
 
                     b.HasIndex(new[] { "IdCustomer" }, "id_customer");
 
@@ -196,29 +207,31 @@ namespace CryptoApp.Migrations
                 {
                     b.Property<int>("IdcustomerPic")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("idcustomer_pic");
 
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdcustomerPic"));
+
                     b.Property<int>("IdCustomer")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_customer");
 
                     b.Property<byte[]>("PictureBack")
-                        .HasColumnType("mediumblob")
+                        .HasColumnType("bytea")
                         .HasColumnName("picture_back");
 
                     b.Property<byte[]>("PictureFront")
-                        .HasColumnType("mediumblob")
+                        .HasColumnType("bytea")
                         .HasColumnName("picture_front");
 
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(45)
-                        .HasColumnType("varchar(45)")
+                        .HasColumnType("character varying(45)")
                         .HasColumnName("type");
 
                     b.HasKey("IdcustomerPic")
-                        .HasName("PRIMARY");
+                        .HasName("PK_customer_pic");
 
                     b.HasIndex(new[] { "IdCustomer" }, "id_customer")
                         .HasDatabaseName("id_customer1");
@@ -230,51 +243,52 @@ namespace CryptoApp.Migrations
                 {
                     b.Property<int>("IdCustomerQrecovery")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_customer_qrecovery");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdCustomerQrecovery"));
 
                     b.Property<string>("Question")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("question");
 
                     b.HasKey("IdCustomerQrecovery")
-                        .HasName("PRIMARY");
+                        .HasName("PK_customer_qrecovery");
 
                     b.ToTable("customer_qrecovery", (string)null);
-
-                    MySqlEntityTypeBuilderExtensions.HasCharSet(b, "utf8mb3");
-                    MySqlEntityTypeBuilderExtensions.UseCollation(b, "utf8mb3_general_ci");
                 });
 
             modelBuilder.Entity("CryptoApp.Models.CustomerQuestion", b =>
                 {
                     b.Property<int>("IdCustomerQuestions")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_customer_questions");
 
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdCustomerQuestions"));
+
                     b.Property<int>("IdCustomer")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_customer");
 
                     b.Property<int>("IdQuestion")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_question");
 
                     b.Property<int>("Order")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("order");
 
                     b.Property<string>("Response")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)")
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("response");
 
                     b.HasKey("IdCustomerQuestions")
-                        .HasName("PRIMARY");
+                        .HasName("PK_customer_questions");
 
                     b.HasIndex(new[] { "IdCustomer" }, "id_customer")
                         .HasDatabaseName("id_customer2");
@@ -282,24 +296,23 @@ namespace CryptoApp.Migrations
                     b.HasIndex(new[] { "IdQuestion" }, "id_question");
 
                     b.ToTable("customer_questions", (string)null);
-
-                    MySqlEntityTypeBuilderExtensions.HasCharSet(b, "utf8mb3");
-                    MySqlEntityTypeBuilderExtensions.UseCollation(b, "utf8mb3_general_ci");
                 });
 
             modelBuilder.Entity("CryptoApp.Models.CustomerWithdrawalsWallet", b =>
                 {
                     b.Property<int>("IdcustomerWithdrawalsWallet")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("idcustomer_withdrawals_wallet");
 
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdcustomerWithdrawalsWallet"));
+
                     b.Property<int>("IdCustomer")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_customer");
 
                     b.HasKey("IdcustomerWithdrawalsWallet")
-                        .HasName("PRIMARY");
+                        .HasName("PK_customer_withdrawals_wallet");
 
                     b.HasIndex(new[] { "IdCustomer" }, "id_customer")
                         .HasDatabaseName("id_customer3");
@@ -309,77 +322,75 @@ namespace CryptoApp.Migrations
 
             modelBuilder.Entity("CryptoApp.Models.Estado", b =>
                 {
-                    b.Property<uint>("IdEstados")
+                    b.Property<long>("IdEstados")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int unsigned")
+                        .HasColumnType("bigint")
                         .HasColumnName("id_estados");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("IdEstados"));
 
                     b.Property<string>("CountryCode")
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(2)
-                        .HasColumnType("char(2)")
+                        .HasColumnType("character(2)")
                         .HasDefaultValueSql("''")
                         .IsFixedLength();
 
                     b.Property<string>("Estado1")
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(20)
-                        .HasColumnType("char(20)")
+                        .HasColumnType("character(20)")
                         .HasColumnName("Estado")
                         .HasDefaultValueSql("''")
                         .IsFixedLength();
 
                     b.Property<int>("IdErp")
-                        .HasColumnType("int")
+                        .HasColumnType("integer")
                         .HasColumnName("id_erp");
 
                     b.Property<DateTime>("Lupdate")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
+                        .HasColumnType("timestamp with time zone")
                         .HasColumnName("lupdate")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.HasKey("IdEstados")
-                        .HasName("PRIMARY");
+                        .HasName("PK_estados");
 
                     b.HasIndex(new[] { "CountryCode" }, "CountryCode");
 
                     b.ToTable("estados", (string)null);
-
-                    MySqlEntityTypeBuilderExtensions.HasCharSet(b, "latin1");
-                    MySqlEntityTypeBuilderExtensions.UseCollation(b, "latin1_swedish_ci");
                 });
 
             modelBuilder.Entity("CryptoApp.Models.Paise", b =>
                 {
-                    b.Property<uint>("ClPais")
+                    b.Property<long>("ClPais")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int unsigned")
+                        .HasColumnType("bigint")
                         .HasColumnName("CL_PAIS");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClPais"));
 
                     b.Property<string>("CountryCode")
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(2)
-                        .HasColumnType("char(2)")
+                        .HasColumnType("character(2)")
                         .HasDefaultValueSql("''")
                         .IsFixedLength();
 
                     b.Property<string>("Pais")
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("PAIS")
                         .HasDefaultValueSql("''");
 
                     b.HasKey("ClPais")
-                        .HasName("PRIMARY");
+                        .HasName("PK_paises");
 
                     b.HasIndex(new[] { "Pais" }, "PAIS");
 
                     b.ToTable("paises", (string)null);
-
-                    MySqlEntityTypeBuilderExtensions.HasCharSet(b, "utf8mb3");
-                    MySqlEntityTypeBuilderExtensions.UseCollation(b, "utf8mb3_general_ci");
                 });
 
             modelBuilder.Entity("CryptoApp.Models.CustomerQuestion", b =>

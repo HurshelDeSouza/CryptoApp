@@ -13,7 +13,6 @@ namespace CryptoApp.Models
 
         public int? IdParent { get; set; }
 
-        [Column(TypeName = "tinyint(1)")]
         public bool Active { get; set; } = true; //Por defecto 1
 
         [Required(ErrorMessage = "El nombre es obligatorio.")]
@@ -42,7 +41,6 @@ namespace CryptoApp.Models
         [MaxLength(255)]
         public string? PasswdLogin { get; set; }
 
-        [Column(TypeName = "tinyint(1)")]
         public bool? EmailValidated { get; set; } = false;
 
         public int? ClPais { get; set; }
@@ -58,13 +56,11 @@ namespace CryptoApp.Models
         public DateTime? LockedUp { get; set; }
         public int? FailedLoginAttempts { get; set; } = 0;
 
-        [Column(TypeName = "tinyint(1)")]
         public bool? AcceptPromoEmail { get; set; } = false; // Aquí se inicializa en el constructor
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public DateTime? Arrival { get; set; }
 
-        [Column(TypeName = "tinyint(1)")]
         public bool? DocsValidated { get; set; }
 
 

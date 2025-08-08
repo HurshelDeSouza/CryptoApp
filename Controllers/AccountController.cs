@@ -616,6 +616,120 @@ namespace CryptoApp.Controllers
             return RedirectToAction("Dashboard", "Crypto");
         }
 
+        // ================================================
+        //  A) OBTENER PREGUNTAS DE SEGURIDAD (JSON)
+        // ================================================
+        [HttpGet]
+        public async Task<IActionResult> GetSecurityQuestionsForPassword()
+        {
+            // 1. Verificar sesión
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
+            {
+                // Usuario no autenticado o sesión expirada
+                return Json(new { success = false, message = "Usuario no autenticado." });
+            }
+
+            // 2. Buscar las preguntas asociadas a este usuario
+            var userQuestions = await _context.CustomerQuestions
+                .Where(q => q.IdCustomer == customerId)
+                .Include(q => q.IdQuestionNavigation) // Asegúrate de tener la relación de navegación
+                .OrderBy(q => q.Order)               // si usas un campo "Order"
+                .ToListAsync();
+
+            if (!userQuestions.Any())
+            {
+                // Si no tiene preguntas
+                return Json(new { success = false, message = "No tienes preguntas de seguridad configuradas." });
+            }
+
+            // 3. Preparar la respuesta JSON
+            var questions = userQuestions.Select(q => new
+            {
+                questionId = q.IdQuestion,
+                questionText = q.IdQuestionNavigation.Question // la columna "Question"
+            }).ToList();
+
+            return Json(new { success = true, questions });
+        }
+
+        // ================================================
+        //  B) VERIFICAR RESPUESTAS DE SEGURIDAD
+        // ================================================
+        // DTO para recibir un array de { questionId, answer }
+        public class VerifySecurityAnswersModel
+        {
+            public List<SecurityAnswerDTO> Answers { get; set; }
+        }
+
+        public class SecurityAnswerDTO
+        {
+            public int QuestionId { get; set; }
+            public string Answer { get; set; }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> VerifySecurityAnswersForPassword([FromBody] VerifySecurityAnswersModel model)
+        {
+            // 1. Verificar sesión
+            var userId = HttpContext.Session.GetString("UserId");
+            if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int customerId))
+            {
+                return Json(new { success = false, message = "Usuario no autenticado o sesión expirada." });
+            }
+
+            // 2. Cargar las preguntas del usuario
+            var userQuestions = await _context.CustomerQuestions
+                .Where(q => q.IdCustomer == customerId)
+                .ToListAsync();
+
+            if (!userQuestions.Any())
+            {
+                return Json(new { success = false, message = "No hay preguntas de seguridad configuradas para tu cuenta." });
+            }
+
+            // 3. Verificar cada respuesta
+            foreach (var answerDTO in model.Answers)
+            {
+                // Buscar la question en la BD
+                var question = userQuestions.FirstOrDefault(q => q.IdQuestion == answerDTO.QuestionId);
+                if (question == null)
+                {
+                    return Json(new { success = false, message = "Pregunta inválida." });
+                }
+
+                // Comparar la respuesta con la guardada (hash bcrypt)
+                bool isMatch = BCrypt.Net.BCrypt.Verify(answerDTO.Answer ?? "", question.Response);
+                if (!isMatch)
+                {
+                    // Respuesta incorrecta
+                    // En lugar de reintentar, podemos directamente forzar "Contactar Soporte"
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Las respuestas no coinciden. Contacte al soporte técnico: 53065305"
+                    });
+                }
+            }
+
+            // Si todas las respuestas son correctas
+            return Json(new { success = true });
+        }
+
+        // ================================================
+        //  C) Cambiar Contraseña (ya lo tienes)
+        // ================================================
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword([FromForm] ChangePasswordViewModel model)
+        {
+            // Lógica normal de cambiar contraseña...
+            // (Tu fetch actual envía "ChangePassword.CurrentPassword", etc.)
+            // ...
+
+            return Json(new { success = true });
+        }
+
+
         [HttpPost]
         public async Task<IActionResult> VerifyPassword([FromBody] PasswordRequestModel model)
         {

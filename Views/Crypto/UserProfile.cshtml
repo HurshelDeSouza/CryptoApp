@@ -35,7 +35,7 @@
 
 </head>
 <body>
-    <div class="container page-container">
+    <div id="mainContent" class="container page-container">
         <h3 class="text-center">Perfil del Usuario</h3>
 
         <!-- Tabs for navigation -->
@@ -944,11 +944,213 @@
                 <h5>KYC</h5>
 
             </div>
-
-            
-            <!-- ✅ Scripts para manejar el Wizard -->
         </div>
     </div>
     
+    <!-- (B) MODAL DE PREGUNTAS DE SEGURIDAD PREVIO A MOSTRAR "CAMBIAR CONTRASEÑA" -->
+    <div class="modal fade" id="securityQuestionsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Verificar Preguntas de Seguridad</h5>
+                    <!-- Quita data-bs-dismiss="modal" de este botón si no quieres que cierre con la X -->
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Para cambiar tu contraseña, contesta correctamente las siguientes preguntas:</p>
+                    <div id="security-questions-content">
+                        <p class="text-muted">Cargando preguntas...</p>
+                    </div>
+                    <div id="security-error" class="text-danger mt-2" style="display:none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <!-- Botón Cancelar SIN data-bs-dismiss -->
+                    <button type="button" class="btn btn-secondary" id="cancelModalBtn">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" id="verifyQuestionsBtn" disabled>
+                        Verificar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- (C) SCRIPTS PARA CAMBIAR CONTRASEÑA y PREGUNTAS -->
+    <script>
+        document.getElementById("changePasswordForm").addEventListener("submit", function (event) {
+            event.preventDefault(); // ❌ Evita recarga
+
+            let currentPassword = document.getElementById("current-password").value;
+            let newPassword = document.getElementById("password").value;
+            let confirmPassword = document.getElementById("confirm-password").value;
+
+            let formData = new FormData();
+            formData.append("ChangePassword.CurrentPassword", currentPassword);
+            formData.append("ChangePassword.NewPassword", newPassword);
+            formData.append("ChangePassword.ConfirmPassword", confirmPassword);
+
+            fetch("/Account/ChangePassword", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    // Mostrar modal de error
+                    document.getElementById("errorModalMessage").textContent = data.message;
+                    let errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+                    errorModal.show();
+                } else {
+                    alert("¡Contraseña cambiada con éxito!");
+                    document.getElementById("changePasswordForm").reset();
+                }
+            })
+            .catch(error => console.error("Error en la solicitud:", error));
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let changePasswordTab = document.getElementById("change-password-tab");
+            if (changePasswordTab) {
+                changePasswordTab.addEventListener("click", function (evt) {
+                    // Evitar que se muestre la pestaña de inmediato
+                    evt.preventDefault();
+                    // Ocultar el contenido principal
+                    document.getElementById("mainContent").style.display = "none";
+                    // Mostrar el modal de preguntas
+                    showSecurityQuestionsModal();
+                });
+            }
+
+            // Botón "Verificar"
+            let verifyBtn = document.getElementById("verifyQuestionsBtn");
+            verifyBtn.addEventListener("click", function() {
+                verifySecurityAnswers();
+            });
+
+            // Botón "Cancelar" => redirige al Dashboard
+            let cancelBtn = document.getElementById("cancelModalBtn");
+            cancelBtn.addEventListener("click", function(){
+                window.location.href = "/Crypto/Dashboard";
+            });
+        });
+
+        // Mostrar modal + cargar preguntas
+        function showSecurityQuestionsModal() {
+            let modalEl = document.getElementById("securityQuestionsModal");
+            // Evitar cierre por clic afuera y por ESC
+            let myModal = new bootstrap.Modal(modalEl, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+
+            let container = document.getElementById("security-questions-content");
+            container.innerHTML = "<p class='text-muted'>Cargando preguntas...</p>";
+
+            fetch("/Account/GetSecurityQuestionsForPassword")
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) {
+                        container.innerHTML = `<p class="text-danger">${data.message}</p>`;
+                    } else {
+                        container.innerHTML = "";
+                        data.questions.forEach(q => {
+                            let div = document.createElement("div");
+                            div.classList.add("mb-3");
+                            div.innerHTML = `
+                                <label class="form-label">${q.questionText}</label>
+                                <input type="hidden" name="questionId" value="${q.questionId}" />
+                                <input type="text" name="answer" class="form-control" placeholder="Respuesta..." />
+                            `;
+                            container.appendChild(div);
+                        });
+                        
+                        // Agregar eventos para validar cuando el usuario escriba
+                        addAnswerValidationEvents();
+                    }
+                })
+                .catch(err => {
+                    container.innerHTML = `<p class='text-danger'>Error al cargar preguntas.</p>`;
+                    console.error(err);
+                });
+        }
+
+        // Función para agregar eventos de validación a los campos de respuesta
+        function addAnswerValidationEvents() {
+            let answerInputs = document.querySelectorAll('#security-questions-content input[name="answer"]');
+            answerInputs.forEach(input => {
+                input.addEventListener('input', validateSecurityAnswers);
+                input.addEventListener('keyup', validateSecurityAnswers);
+            });
+            
+            // Validar inicialmente
+            validateSecurityAnswers();
+        }
+
+        // Función para validar si todas las respuestas están llenas
+        function validateSecurityAnswers() {
+            let answerInputs = document.querySelectorAll('#security-questions-content input[name="answer"]');
+            let verifyBtn = document.getElementById("verifyQuestionsBtn");
+            
+            let allFilled = true;
+            answerInputs.forEach(input => {
+                if (input.value.trim() === '') {
+                    allFilled = false;
+                }
+            });
+            
+            // Habilitar o deshabilitar el botón según si todos los campos están llenos
+            verifyBtn.disabled = !allFilled;
+        }
+
+        // Verificar respuestas
+        function verifySecurityAnswers() {
+            let container = document.getElementById("security-questions-content");
+            let questionIds = container.querySelectorAll('input[name="questionId"]');
+            let answers = container.querySelectorAll('input[name="answer"]');
+
+            let payload = [];
+            for (let i = 0; i < questionIds.length; i++) {
+                payload.push({
+                    questionId: parseInt(questionIds[i].value),
+                    answer: answers[i].value
+                });
+            }
+
+            fetch("/Account/VerifySecurityAnswersForPassword", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ answers: payload })
+            })
+            .then(res => res.json())
+            .then(data => {
+                let errorDiv = document.getElementById("security-error");
+                if (!data.success) {
+                    errorDiv.style.display = "block";
+                    errorDiv.textContent = data.message;
+                } else {
+                    errorDiv.style.display = "none";
+                    // Cerrar el modal
+                    let modalEl = document.getElementById("securityQuestionsModal");
+                    let myModal = bootstrap.Modal.getInstance(modalEl);
+                    myModal.hide();
+
+                    // Volver a mostrar el contenido principal
+                    document.getElementById("mainContent").style.display = "block";
+
+                    // Activar la pestaña "Cambiar Contraseña"
+                    let tabTrigger = new bootstrap.Tab(document.getElementById("change-password-tab"));
+                    tabTrigger.show();
+                }
+            })
+            .catch(err => {
+                console.error("Error al verificar respuestas:", err);
+            });
+        }
+    </script>
+
+   
+
 </body>
 </html>

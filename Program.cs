@@ -1,9 +1,9 @@
 ﻿using CryptoApp.Models;
 using CryptoApp.Services;
+using CryptoApp;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Pomelo.EntityFrameworkCore.MySql.Infrastructure; // Necesario para MySqlServerVersion
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,10 +49,7 @@ builder.Services.AddSession(options => {
 
 // Configura el contexto de base de datos
 builder.Services.AddDbContext<CryptoDbContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        new MySqlServerVersion(new Version(8, 0, 0)) // Versión de MySQL
-    ));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
 // Configura el servicio de correo con SmtpSettings
@@ -61,6 +58,13 @@ builder.Services.AddTransient<IEmailService, EmailService>();
 
 
 var app = builder.Build();
+
+// Seed data
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<CryptoDbContext>();
+    SeedData.Initialize(context);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
